@@ -4,16 +4,16 @@ build-backend = "hatchling.build"
 
 [project]
 name = "gotoquill"
-version = "0.3.0"
-description = "Human-confirmed PDF signing for MCP agents, with local processing and browser consent."
+version = "0.4.0"
+description = "Human-confirmed local PDF signing for MCP agents with a TypeScript engine and Python fallback."
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md", "web/vendor/LICENSE.noble-ciphers", "web/vendor/LICENSE.pdf-lib", "web/vendor/LICENSE.pdfjs"]
 authors = [{ name = "Shay Levi", email = "support@gotoquill.com" }]
 requires-python = ">=3.10"
-dependencies = ["fastapi>=0.110", "uvicorn>=0.27", "pdfplumber>=0.11", "pypdf>=7.0.1", "reportlab>=4", "pypdfium2>=4.30", "pillow>=10", "mcp>=1.25", "platformdirs>=3", "keyring>=24", "cryptography>=41", "segno>=1.5"]
+dependencies = ["fastapi>=0.110", "uvicorn>=0.27", "pdfplumber>=0.11", "pypdf>=7.0.1", "reportlab>=4", "pypdfium2>=4.30", "pillow>=10", "mcp>=1.26.0", "platformdirs>=3", "keyring>=24", "cryptography>=41", "segno>=1.5"]
 
-keywords = ["mcp", "model-context-protocol", "ai-agent", "pdf", "signature", "e-signature", "sign", "llm"]
+keywords = ["mcp", "model-context-protocol", "ai-agent", "pdf", "signature", "e-signature", "sign", "llm", "typescript", "nodejs"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Environment :: Console",
@@ -45,6 +45,12 @@ dev = ["pytest>=8", "httpx>=0.27", "playwright>=1.40"]
 gotoquill = "gotoquill.cli:main"
 agent-sign = "gotoquill.cli:main"  # deprecated alias
 
+[tool.hatch.build]
+exclude = ["/gotoquill/cloud", "/gotoquill/cloud/**"]
+
+[tool.hatch.build.hooks.custom]
+path = "scripts/wrapper-build-hook.py"
+
 [tool.hatch.build.targets.wheel]
 packages = ["gotoquill"]
 
@@ -55,7 +61,7 @@ packages = ["gotoquill"]
 "web/vendor" = "gotoquill/web/vendor"
 
 [tool.hatch.build.targets.sdist]
-include = ["/gotoquill", "/web/index.html", "/web/sign.js", "/web/vendor", "/schemas/functions.json", "/README.md", "/LICENSE", "/NOTICE", "/THIRD_PARTY_NOTICES.md", "/pyproject.toml"]
+include = ["/gotoquill", "/web/index.html", "/web/sign.js", "/web/vendor", "/schemas/functions.json", "/README.md", "/LICENSE", "/NOTICE", "/THIRD_PARTY_NOTICES.md", "/pyproject.toml", "/scripts/wrapper-build-hook.py"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

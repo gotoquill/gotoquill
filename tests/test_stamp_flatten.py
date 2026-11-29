@@ -10,10 +10,12 @@ from reportlab.lib.colors import Color
 from reportlab.pdfgen.canvas import Canvas
 
 from gotoquill.pdf import stamp
+from gotoquill.appearance import INK_PALETTE
 
 
+@pytest.mark.parametrize('ink_color', list(INK_PALETTE))
 @pytest.mark.parametrize('mode', ['named', 'coordinates', 'automatic-date'])
-def test_blue_widgets_removed_and_ink_fits(tmp_path, mode):
+def test_blue_widgets_removed_and_ink_fits(tmp_path, mode, ink_color):
     buf = io.BytesIO()
     canvas = Canvas(buf, pagesize=(612, 792))
     boxes = [('Signature', 40, 80, 208, 22), ('Date', 280, 80, 65, 10)]
@@ -23,7 +25,7 @@ def test_blue_widgets_removed_and_ink_fits(tmp_path, mode):
     canvas.showPage()
     canvas.save()
     image = Image.new('RGBA', (100, 30), (255, 255, 255, 0))
-    ImageDraw.Draw(image).line([(2, 25), (20, 3), (35, 24), (65, 8), (97, 20)], fill=(10, 20, 40), width=3)
+    ImageDraw.Draw(image).line([(2, 25), (20, 3), (35, 24), (65, 8), (97, 20)], fill=INK_PALETTE[ink_color], width=3)
     png = io.BytesIO()
     image.save(png, format='PNG')
     placements = [dict(field_name=name, kind='date' if name == 'Date' else 'signature', date_format='%b %d, %Y')

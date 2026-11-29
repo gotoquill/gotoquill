@@ -22,6 +22,8 @@ def fake_relay(monkeypatch):
 
 @pytest.fixture()
 def env(tmp_path, monkeypatch):
+    # These in-process fixtures exercise the retained Python implementation.
+    monkeypatch.setenv("GOTOQUILL_ENGINE", "python")
     monkeypatch.setenv("GOTOQUILL_CONFIG_DIR", str(tmp_path / "config"))
     monkeypatch.setenv("GOTOQUILL_NO_KEYRING", "1")  # tests that need a keychain install a fake one
     from gotoquill import core, local

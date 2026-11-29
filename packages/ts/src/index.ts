@@ -1,8 +1,26 @@
-export { seal, unseal, aad, b64u, b64uDecode, proofMessage, hmacSha256Hex, newKey, newTopic, newRequestId } from "./crypto.js";
+export {
+  seal,
+  unseal,
+  aad,
+  b64u,
+  b64uDecode,
+  proofMessage,
+  hmacSha256Hex,
+  newKey,
+  newTopic,
+  newRequestId,
+} from "./crypto.js";
 export { SignError, errResult } from "./errors.js";
 export { envGet, envBool, envInt } from "./env.js";
 export { TOOL_ANNOTATIONS } from "./annotations.js";
-export { stampPdf, inspectPdf, sha256, defaultPlacements, type Placement, type SignerCtx } from "./pdf.js";
+export {
+  stampPdf,
+  inspectPdf,
+  sha256,
+  defaultPlacements,
+  type Placement,
+  type SignerCtx,
+} from "./pdf.js";
 export {
   getRelay,
   setRelay,
@@ -33,3 +51,17 @@ export {
   signPdf,
   callTool,
 } from "./tools.js";
+
+export {
+  detectPlacements,
+  detectPlacementsWithMeta,
+  resolvePlacements,
+  resolvePlacementsWithMeta,
+} from "./pdf.js";
+export {
+  renderPagePng,
+  renderPageImage,
+  pageCount,
+  pageImageChunk,
+  PAGE_CHUNK_BYTES,
+} from "./render.js";

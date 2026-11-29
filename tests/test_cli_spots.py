@@ -7,7 +7,8 @@ from pdfmake import Doc
 
 
 @pytest.fixture
-def two_roles(tmp_path):
+def two_roles(tmp_path, monkeypatch):
+    monkeypatch.setenv('GOTOQUILL_ENGINE', 'python')
     doc = Doc(); page = doc.new_page()
     # Intentionally insert in reverse order: numbering follows page geometry.
     for name, y in [('Witness', 600), ('Client', 300)]:

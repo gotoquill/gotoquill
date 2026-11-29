@@ -2,8 +2,12 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
   "mcpServers": {
     "gotoquill": {
-      "type": "streamable-http",
-      "url": "https://mcp.gotoquill.com/mcp"
+      "command": "npx",
+      "args": [
+        "-y",
+        "gotoquill",
+        "mcp"
+      ]
     }
   }
 }

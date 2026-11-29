@@ -1,24 +1,41 @@
 # Changelog
 
-## Local 0.3.0 - 2026-11-27
+## [0.4.0] - Unreleased
 
-- Use numeric signing dates, with a remembered American date checkbox and signer timezone handling.
-- Center signatures, dates and typed text in their placement boxes, preserving padding and shrinking to fit.
-- Offer signed PDF download and sharing immediately after signing.
-- Keep spot roles and numbering consistent, including bidirectional Hebrew labels.
+- Prepare the `gotoquill` npm package: `npx -y gotoquill mcp` after the first release,
+  requiring Node 20+. Ship a standalone ESM bundle, executable launcher, Local
+  signing assets, PDFium/WebP/MozJPEG WASM and generated dependency notices.
+- Ship the same SHA-256-verified bundle in the Python wheel and sdist, retaining
+  the full Python fallback. Default to TypeScript with Node 20+; otherwise emit
+  one stderr notice and use Python. `GOTOQUILL_ENGINE=python|ts` overrides selection.
+- Match Python OpenClaw confirmation exit 1, empty stderr and exact `--yes`
+  guidance. Require Python, TS and installed-wrapper parity without expected failures.
+- Prepare npm pack/publish dry runs, offline installation checks, Python build and
+  strict twine checks. No registry publication is part of this preparation.
+- Document Local client configurations, release gates and the remaining Node
+  HTTP/OAuth/tunnel and binary fallback work.
 
-- Add root Agent Plugins manifests for the hosted Cloud MCP, supported by Cursor Marketplace, and the official logo asset.
+## Unreleased
+
+- Add the registry listing icon.
+
 - Fix drawn-signature export after the signing pad closes. Capture before animation, validate visible PNG ink in the browser and Python, and preserve strokes on retry.
 - Add true-offline signed PDF download and sharing from the original PDF, using a shared Python/browser stamp plan and vendored pdf-lib and pdf.js. Replace embedded page PNGs with browser rendering and zoom.
 - Make a small `.gotoquill` receipt the primary return to chat, keep response codes as a hidden fallback, and record browser and authoritative Python PDF hashes without claiming byte identity.
 - Add CLI `--list-spots` and `--spots first|last|all|1,3` for every delivery. Require a choice for multiple candidates and scope dates to selected signature roles.
 
-- Allow unauthenticated initialize, tools/list, ping and notifications/initialized on the hosted MCP endpoint for all clients while tool calls still require OAuth; add an icon to the registry listing.
+
+
+- Show the full Local software notice in English and Hebrew before signing, and clarify in-chat data transport and local PDF stamping in both languages.
+
+- Make the Local in-chat signing card the default in MCP Apps hosts, with immediate results and follow-up waiting. Keep encrypted-link defaults for other request_signature clients and browser-and-wait behavior for sign_pdf outside MCP Apps.
+- Fix the Local MCP Apps handshake and resource metadata, version the card URI with a compatibility alias, and transport WebP previews in 48 KiB chunks. Add reference AppBridge browser coverage and network isolation checks in CI.
+
 
 - Add MCP Registry publishing through GitHub Actions OIDC in the public repository, available manually and after PyPI releases, with version checks, schema validation and a verified publisher download.
-- Clarify Local Apache 2.0 licensing and the separate hosted Cloud service. Include the CLA, trademark policy and English/Hebrew Cloud data-handling texts approved on 23 November 2026 (Asia/Jerusalem). CLA signing remains inactive.
+- Clarify Local Apache 2.0 licensing. Include the CLA and trademark policy approved on 23 November 2026 (Asia/Jerusalem). CLA signing remains inactive.
 - Document the public contribution process: issue templates for bugs, improvements, feature ideas and assistant support requests, GitHub Discussions for questions, and how accepted pull requests reach `main` through an export.
 
 ## Local 0.2.0
 
-The exported package declares version 0.2.0. Earlier private development history is not imported. Local 0.2.0 is published on PyPI.
+Historical Local release. Version 0.4.0 preparation does not modify 0.2.0 or 0.3.0.

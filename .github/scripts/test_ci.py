@@ -26,10 +26,25 @@ class ClassificationTests(unittest.TestCase):
                 self.assertEqual(result['full'], 'false')
                 self.assertEqual(len(json.loads(result['python-versions'])), 2)
 
+    def test_engine_and_golden_generator_select_consumers(self):
+        for path in ('packages/engine/src/pdf.ts', 'packages/engine/package.json',
+                     'packages/engine/test/parity.test.ts', 'scripts/ts-goldens/generate_goldens.py'):
+            selected = select([path])
+            for area in ('python', 'ts', 'contracts'):
+                self.assertEqual(selected[area], 'true')
+
+    def test_local_parity_and_guard_select_both_runtimes(self):
+        for path in ('tests/parity/test_cli.py', 'tests/parity/network-guard.cjs',
+                     'tests/local-only-policy.json', 'tests/test_local_only_guard.py',
+                     'tests/e2e/mcp_apps_host/host.test.mjs', 'gotoquill/static/sign.html'):
+            selected = select([path])
+            for area in ('python', 'ts'):
+                self.assertEqual(selected[area], 'true', path)
+
     def test_python_ts_and_shared_protocol(self):
         python = select(['gotoquill/notify.py'])
         self.assertEqual(python['python'], 'true')
-        self.assertEqual(python['ts'], 'false')
+        self.assertEqual(python['ts'], 'true')
         ts = select(['packages/ts/src/pdf.ts'])
         self.assertEqual(ts['ts'], 'true')
         self.assertEqual(ts['python'], 'false')

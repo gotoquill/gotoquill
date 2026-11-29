@@ -44,6 +44,6 @@ def test_timeout_keeps_pending_request():
 def test_reject_mixed_modes():
     async def run():
         with pytest.raises(ValueError, match="either"):
-            async with gotoquill_tools(url="https://mcp.gotoquill.com/mcp", command="gotoquill"):
+            async with gotoquill_tools(url="https://mcp.example.invalid/mcp", command="gotoquill"):
                 pass
     asyncio.run(run())

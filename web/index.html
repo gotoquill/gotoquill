@@ -130,6 +130,9 @@ body.hero button.box.heroChip.icon::before{content:"\270E";font-size:var(--chipF
 body.hero button.box.heroChip.done::before{content:none}
 /* hero-css:end */
 .legal{font-size:.72rem;line-height:1.35;opacity:.6;margin:10px 0 0;text-align:center}
+
+#inkControl{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:12px 0}#inkColor,#penThickness,#initialsMethod{font:inherit;min-height:44px;padding:8px;background:#fff;color:#111111;border:1px solid #64748b;border-radius:6px}#penThickness:focus-visible,#inkColor:focus-visible,#initialsMethod:focus-visible{outline:3px solid #2563eb;outline-offset:2px}#typedPreview,#initialsPreview,#typed,#typedInitials,#initialsText{color:var(--signature-ink,#111111);background:#fff}#initialsPreview{font:italic 32px Georgia,serif;min-height:44px}#independentInitPad{width:100%;height:120px;background:#fff;touch-action:none;border:1px solid #64748b}#independentInitials{margin-top:16px}#independentInitials[hidden],#initialsDrawing[hidden]{display:none!important}
+.inkOption{display:inline-flex;align-items:center;gap:8px}#thicknessHelp{flex-basis:100%;font-size:12px;color:#475569}
 </style>
 </head>
 <body>
@@ -146,7 +149,8 @@ body.hero button.box.heroChip.done::before{content:none}
     <div class="card"><div class="mut">Document preview (blue boxes show where your signature goes)</div><div id="pages" aria-label="Document pages"></div></div>
     <div class="card" id="signCard">
       <h2>Your signature</h2>
-      <div class="tabs" role="tablist">
+      <div id="inkControl"><span class="inkOption"><label for="inkColor">Ink color</label><select id="inkColor" aria-label="Ink color"><option value="black">Black</option><option value="blue">Blue</option><option value="navy">Navy</option><option value="green">Green</option><option value="burgundy">Burgundy</option></select></span><span class="inkOption"><label for="penThickness">Pen thickness</label><select id="penThickness" aria-label="Pen thickness" aria-describedby="thicknessHelp"><option value="thin">Thin</option><option value="medium" selected>Medium</option><option value="bold">Bold</option></select></span><small id="thicknessHelp">Applies to drawn ink</small></div>
+<div class="tabs" role="tablist">
         <button id="tabDraw" role="tab" aria-selected="true" type="button">Draw</button>
         <button id="tabType" role="tab" aria-selected="false" type="button">Type</button>
       </div>
@@ -159,6 +163,12 @@ body.hero button.box.heroChip.done::before{content:none}
         <input id="typed" type="text" autocomplete="name" maxlength="80" enterkeyhint="done">
         <div id="typedPreview" aria-hidden="true"></div>
       </div>
+<div id="independentInitials" hidden>
+<label for="initialsMethod">Initials method</label><select id="initialsMethod"><option value="type">Type</option><option value="draw">Draw</option></select>
+<label for="initialsText">Your initials</label><input id="initialsText" type="text" maxlength="12" autocomplete="off">
+<div id="initialsPreview" aria-hidden="true"></div>
+<div id="initialsDrawing" hidden><canvas id="independentInitPad" width="600" height="200" tabindex="0" aria-label="Draw initials, or choose Type with the initials method control"></canvas><button type="button" id="clearInitials">Clear initials</button></div>
+</div>
       <label for="name" style="display:block;margin-top:12px">Full name (printed in the proof record)</label>
       <input id="name" type="text" autocomplete="name" maxlength="200">
       <label class="consent signedBy" for="signedBy"><input type="checkbox" id="signedBy"><span id="signedByText">Add “Signed by {name} · {date}” under my signature</span></label>
@@ -166,12 +176,13 @@ body.hero button.box.heroChip.done::before{content:none}
       <div id="multi" class="hidden" role="note"><p id="multiNote"></p>
         <label class="consent" for="applyAll"><input type="checkbox" id="applyAll"><span id="applyAllText"></span></label></div>
       <p id="signerPrivacyNotice" class="mut" style="font-size:13px;line-height:1.5">Gotoquill Local processes your name, signature and signing details on your device and returns them to the person who sent you this request. Shay Levi, the developer, does not receive them through Local. You do not have to provide them, but you cannot sign here without them. See <a href="https://gotoquill.com/privacy/" target="_blank" rel="noopener noreferrer">Privacy</a> for retention and your rights.<span lang="he" dir="rtl" style="display:block;margin-top:8px">Gotoquill Local מעבד את שמכם, חתימתכם ופרטי החתימה במכשיר שלכם ומחזיר אותם לאדם ששלח לכם את הבקשה. שי לוי, מפתח התוכנה, אינו מקבל אותם באמצעות Local. אינכם חייבים למסור אותם, אך בלעדיהם לא תוכלו לחתום כאן. למידע על תקופות שמירה וזכויותיכם, ראו את <a href="https://gotoquill.com/privacy/he/" target="_blank" rel="noopener noreferrer">מדיניות הפרטיות</a>.</span></p>
+      <p id="localSigningNotice" class="mut" style="font-size:13px;line-height:1.5">Gotoquill Local is open-source software you run yourself, provided as is under the Apache 2.0 license, with no warranty. You are responsible for how you use it and for the documents you sign. To the extent the law allows, the developer is not liable for any loss or damage. This is not legal advice.<span lang="he" dir="rtl" style="display:block;margin-top:8px">Gotoquill Local היא תוכנת קוד פתוח שאתם מפעילים בעצמכם, המסופקת כפי שהיא במסגרת רישיון Apache 2.0, ללא אחריות. אתם אחראים לאופן השימוש בה ולמסמכים שאתם חותמים עליהם. ככל שהדין מאפשר זאת, המפתח אינו אחראי לכל אובדן או נזק. אין באמור ייעוץ משפטי.</span></p>
       <div class="row">
         <button id="decline" type="button">Decline</button>
         <button id="submit" type="button" class="primary" disabled>Sign and approve</button>
       </div>
       <div id="msg" role="status" aria-live="polite"></div>
-      <p class="legal">gotoquill is open-source software provided as is; it is not legal advice. <a href="https://gotoquill.com/privacy/#local" target="_blank" rel="noopener noreferrer">Privacy</a></p>
+      <p class="legal"><a href="https://gotoquill.com/privacy/#local" target="_blank" rel="noopener noreferrer">Privacy</a></p>
     </div>
   </div>
   <div id="done" class="card hidden">

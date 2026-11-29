@@ -5,12 +5,15 @@ from typing import Any, Literal
 
 try:  # MCP Python SDK 2.x
     from mcp.server.mcpserver import Context, MCPServer as _Server
+    _SERVER_SUPPORTS_VERSION = True
 except ImportError:  # SDK 1.x
     from mcp.server.fastmcp import Context, FastMCP as _Server  # type: ignore
+    _SERVER_SUPPORTS_VERSION = False
 
 import json
+from mcp.types import CallToolResult, TextContent
 
-from . import notify
+from . import __version__, notify
 from .api import sign_page_html
 from .core import SignError
 from .local import get_signer
@@ -35,7 +38,10 @@ def client_supports_url_elicitation(ctx: Any) -> bool:
 REQUEST_DETAILS = '''request_signature options:
 Ask the human to sign a local PDF.
 
-        delivery (default "link"): returns sign_url, a one-time end-to-end encrypted link to a static signing page
+        delivery (default "unset"): in MCP Apps hosts, opens the in-chat signing panel and returns immediately.
+        Tell the user to sign in the panel, then call wait_for_signature in the same turn, repeating while pending.
+        Without MCP Apps support, defaults to "link". Explicit delivery values are honored.
+        delivery "link": returns sign_url, a one-time end-to-end encrypted link to a static signing page
         that works on any phone or computer (plus qr_png_path / qr_ascii). Only ciphertext passes through the
         relay (ntfy.sh by default). Send the link to the human, then call wait_for_signature (or
         get_signature_status(wait_seconds=600)) in the same turn, repeating until it is final;
@@ -63,9 +69,9 @@ Ask the human to sign a local PDF.
         add_date: date the signature. Fills the document's own date spot (a date form field, else a 'Date'/'תאריך'
         label with a ruled line near the signature; an explicit kind "date" placement wins) and, if proof_line
         (default true), prints a small 'Signed 25/10/2026, 19:20 (America/New_York)' line under each signature in
-        the signer's own time zone. date_format: DD/MM/YYYY, MM/DD/YYYY or YYYY-MM-DD; the signer can override it. Default follows
-        the signer's browser locale (e.g. en-US 10/25/2026, he-IL/en-GB 25/10/2026), else '25/10/2026'.
-        share_link: deprecated (Cloudflare tunnel for delivery="page"); prefer the default delivery="link".
+        the signer's own time zone. date_format: DD/MM/YYYY, MM/DD/YYYY or YYYY-MM-DD (numeric strftime aliases also accepted).
+        Default DD/MM/YYYY, except en-US uses MM/DD/YYYY. Dates are always numeric.
+        share_link: deprecated (Cloudflare tunnel for delivery="page"); prefer delivery="link" for another device.
         on_complete_command: shell command run ONCE when it finishes (status JSON on stdin; env GOTOQUILL_STATUS,
         GOTOQUILL_SIGNED_PDF, GOTOQUILL_REQUEST_ID, GOTOQUILL_PREVIEW_PNG, GOTOQUILL_NEXT).
         on_complete_webhook: URL that gets the status JSON POSTed once when it finishes.
@@ -82,7 +88,7 @@ Ask the human to sign a local PDF.
         into the chat itself (ui/message), so the conversation continues with no extra tap.
         wait_seconds (default 0, max 600): block (async, with progress notifications) until the human finishes or
         the time passes; the result then includes final_status. Only use it if the link was already shown to the
-        human some other way (e.g. the in-chat view / elicitation), since they cannot see this result until it returns.
+        human some other way (e.g. URL elicitation). In-chat requests always return immediately so the card can render.
         GETTING TOLD: after this returns, IMMEDIATELY start waiting in a way that wakes you; never end your turn
         assuming you will be told: (a) run `gotoquill wait <request_id>` as a background shell job if your host
         notifies you when it exits; (b) else call get_signature_status(wait_seconds=600) repeatedly in this turn;
@@ -90,23 +96,28 @@ Ask the human to sign a local PDF.
         notifications/resources/updated for gotoquill://requests/<request_id>.
         '''
 
-UI_URI = "ui://gotoquill/sign.html"
+UI_URI = "ui://gotoquill/sign-v2.html"
+UI_LEGACY_URI = "ui://gotoquill/sign.html"
 UI_MIME = "text/html;profile=mcp-app"
 UI_EXT = "io.modelcontextprotocol/ui"
 
 INSTRUCTIONS = (
-    "Human confirmation required: never claim a document is signed unless the human used the signing UI (or sealed link) and explicitly consented. Do not forge signatures or identity documents. gotoquill / Gotoquill Cloud is not legal advice.\n\n"
-    "gotoquill gets a human's signature on a local PDF. Simplest: call sign_pdf(pdf_path='/path/file.pdf') "
-    "when the signer is at this computer; it opens the signing page and waits until it is signed, then returns "
-    "signed_pdf_path. Otherwise: 1) request_signature(pdf_path='/path/file.pdf') returns request_id and sign_url; "
-    "send sign_url to the user. 2) In the SAME turn call wait_for_signature(request_id='req_...') and repeat while "
-    "status is pending. 3) When completed, give the user signed_pdf_path. Every result has a 'next' field: do "
-    "exactly what it says. Details: read resource gotoquill://help."
+    "Human confirmation required: never claim a document is signed unless the human used the signing UI (or sealed link) and explicitly consented. Do not forge signatures or identity documents. gotoquill is not legal advice.\n\n"
+    "gotoquill gets a human's signature on a local PDF. Call request_signature(pdf_path='/path/file.pdf'). "
+    "By default an MCP Apps host shows the in-chat panel; tell the user to sign there. Other hosts return an "
+    "encrypted sign_url; show it to the user. Explicit delivery='link' always requests the encrypted link. "
+    "In the SAME turn call wait_for_signature(request_id='req_...') and repeat while pending. "
+    "When completed, give the user signed_pdf_path. sign_pdf also returns immediately with the panel in UI "
+    "hosts; elsewhere it opens a browser page and waits. Every result has a 'next' field: follow it. "
+    "Details: read resource gotoquill://help."
 )
 
 HELP = (
     "gotoquill gets a human's signature on a local PDF. 1) call request_signature with pdf_path. By default it "
-    "returns a one-time encrypted sign_url (and a QR code) that works on any phone or computer; send it to the user. "
+    "shows the in-chat panel in hosts advertising MCP Apps; tell the user to sign there, then call "
+    "wait_for_signature in the same turn. Elsewhere it returns a one-time encrypted sign_url and QR code; "
+    "send the link to the user. Explicit delivery='link' selects the encrypted link in every host. "
+    "sign_pdf uses the same panel default in UI hosts, but keeps its browser page and blocking wait elsewhere. "
     "2) IMMEDIATELY start waiting in a way that will wake you; never end your turn assuming you will be told "
     "(you only act on your own turns). In priority order: (a) if you can run background shell jobs that notify you "
     "when they exit, run `gotoquill wait <request_id>` in the background (exit 0 = signed, prints the status JSON); "
@@ -164,8 +175,12 @@ def _err(msg: str, code: int = 400, next_: str | None = None) -> dict:
     return {"error": msg, "code": code, "next": next_}
 
 
-def build_server() -> Any:
-    mcp = _Server("gotoquill", instructions=INSTRUCTIONS)
+def build_server(*, connector_url: str | None = None) -> Any:
+    mcp = _Server("gotoquill", instructions=INSTRUCTIONS,
+                  **({"version": __version__} if _SERVER_SUPPORTS_VERSION else {}))
+    if not _SERVER_SUPPORTS_VERSION:
+        # FastMCP 1.x has no version constructor argument; its low-level server does.
+        mcp._mcp_server.version = __version__
 
     @mcp.prompt(title="Try Gotoquill", description="Create a short sample NDA and let me sign it.")
     def try_gotoquill() -> str:
@@ -175,14 +190,16 @@ def build_server() -> Any:
             "request_signature using pdf_path, pdf_url, or pdf_base64. Otherwise, explain the fallback "
             "and use examples/sample_contract.pdf from the Local checkout if available, with "
             "signer_name='Dana Cohen'. Resolve its absolute path before calling request_signature. "
-            "If no PDF is available, ask me to attach one. Show the preview and open the returned "
+            "If no PDF is available, ask me to attach one. Show the signing panel or returned "
             "sign_url so I can review it. The signer must review the PDF and consent in the signing UI "
             "before it is signed. Follow the tool's next guidance to wait and return the signed PDF."
         )
 
+    @mcp.resource(UI_LEGACY_URI, name="gotoquill signing view (compatibility)", mime_type=UI_MIME,
+                  meta=merge_resource_meta(connector_url=connector_url))
     @mcp.resource(UI_URI, name="gotoquill signing view", mime_type=UI_MIME,
                   description="In-chat page where the human previews the PDF and signs it",
-                  meta=merge_resource_meta({"ui": {"prefersBorder": True}}))
+                  meta=merge_resource_meta(connector_url=connector_url))
     def sign_view() -> str:
         return sign_page_html("mcp-app")
 
@@ -263,7 +280,7 @@ def build_server() -> Any:
     @mcp.tool(annotations=TOOL_ANNOTATIONS["request_signature"],
              meta={"ui": {"resourceUri": UI_URI, "visibility": ["model", "app"]}, "ui/resourceUri": UI_URI})
     async def request_signature(pdf_path: str | None = None, ctx: Context = None, signer_name: str | None = None,
-                          delivery: str = "link", output_path: str | None = None,
+                          delivery: str = "unset", output_path: str | None = None,
                           document_name: str | None = None, placements: list[dict] | str | None = None,
                           add_date: bool | str = False, message: str | None = None,
                           proof_line: bool | str = True, date_format: Literal["DD/MM/YYYY", "MM/DD/YYYY", "YYYY-MM-DD"] | None = None,
@@ -276,11 +293,10 @@ def build_server() -> Any:
                           pdf_base64: str | None = None, pdf_url: str | None = None) -> dict:
         """Ask a human to sign a PDF. Use pdf_path locally or pdf_base64 / pdf_url remotely.
         Example: request_signature(pdf_path="/home/me/contract.pdf")
-        Returns request_id and sign_url. Send sign_url to the user, then call
-        wait_for_signature(request_id="req_...") in the same turn.
-        delivery: "link" (default, any phone), "page" (opens a local page for a signer at this computer),
-        "file" (offline HTML). If "page" opens, waits up to 120 s for signing.
-        Signature spots are automatic. Full options: resource gotoquill://help.
+        Default delivery="unset": MCP Apps hosts show the panel and return immediately; elsewhere get a sealed link.
+        Tell the user to sign in the panel or show sign_url, then call wait_for_signature in the same turn.
+        Explicit delivery: "link", "page" (browser or card), "file" (offline). Only browser tabs auto-wait.
+        Full options: gotoquill://help.
         """
         from .returnto import normalize as _rt
         from . import cloud_io
@@ -300,7 +316,7 @@ def build_server() -> Any:
         output_path = L.norm_path(output_path, must_exist=False)
         html_path = L.norm_path(html_path, pdf=False, must_exist=False)
         signer_name, document_name, message = L.clean_str(signer_name), L.clean_str(document_name), L.clean_str(message)
-        delivery = L.norm_delivery(delivery)
+        delivery = L.norm_delivery(delivery, "unset")
         placements = L.as_json(placements) or None
         if isinstance(placements, dict):
             placements = [placements]
@@ -314,6 +330,12 @@ def build_server() -> Any:
         proof_line = bool(L.as_bool(proof_line, True))
         share_link = bool(L.as_bool(share_link, False))
         open_browser = L.as_bool(open_browser, None)
+        if delivery == "unset":
+            from .config import get_settings
+            share = share_link or get_settings().share_link
+            delivery = "page" if share_link or (client_supports_ui(ctx) and not share) else "link"
+            if client_supports_ui(ctx) and not share:
+                open_browser = False
         expires_in_minutes = L.as_int(expires_in_minutes)
         auto_wait = wait_seconds is None or wait_seconds == ""
         wait_seconds = L.as_float(wait_seconds, 0)
@@ -335,10 +357,12 @@ def build_server() -> Any:
         r["wait_tool"] = f"wait_for_signature(request_id='{r['request_id']}', wait_seconds=600)"
         if not str(r.get("delivery", "")).startswith("file"):
             r["next_call"] = {"tool": "wait_for_signature", "arguments": {"request_id": r["request_id"]}}
-        if auto_wait and (r.get("browser_opened") or r.get("shown_in_chat")):
-            # The signer already sees the page (local browser tab / in-chat view): wait here so weak models that
+        if r.get("shown_in_chat"):
+            # The host cannot deliver tool-result to the card until this call returns.
+            wait_seconds = 0
+        if auto_wait and r.get("browser_opened") and not r.get("shown_in_chat"):
+            # The signer already sees the browser tab: wait here so weak models that
             # stop after one tool call still get the final result. GOTOQUILL_PAGE_AUTOWAIT=0 turns this off.
-            import os
             from .envcompat import env_get
             wait_seconds = L.as_float(env_get("PAGE_AUTOWAIT"), 120)
             if wait_seconds > 0:
@@ -434,7 +458,7 @@ def build_server() -> Any:
                         output_path=output_path, signer_name=signer_name, document_name=document_name,
                         placements=placements, add_date=add_date, proof_line=proof_line, date_format=date_format, message=message,
                         expires_in_minutes=expires_in_minutes, spots=spots, return_to=return_to)
-        if delivery in ("link", "sealed", None) and not share_link:
+        if delivery in ("link", "sealed", None):
             from . import sealed
             r = _run(sealed.create_sealed_request, pdf_path=pdf_path, output_path=output_path, signer_name=signer_name,
                      document_name=document_name, placements=placements, add_date=add_date, proof_line=proof_line, date_format=date_format, message=message,
@@ -480,7 +504,12 @@ def build_server() -> Any:
                          f" (expires {r['expires_at']}; one-time; traffic passes encrypted via Cloudflare, nothing "
                          "stored there). Then " + notify.wake_guidance(r["request_id"], page=True))
             return r
-        r["next"] = tip + ("Tell the user to sign " + ("in the panel above or at " if in_chat else "at ") + r["sign_url"] +
+        if in_chat:
+            r["next"] = ("Tell the user to sign in the panel. Then call "
+                         f"wait_for_signature(request_id='{r['request_id']}') in this same turn; "
+                         "repeat while pending and return the signed PDF when completed.")
+            return r
+        r["next"] = tip + ("Tell the user to sign at " + r["sign_url"] +
                      ". Then " + notify.wake_guidance(r["request_id"], page=True))
         return r
 
@@ -517,18 +546,22 @@ def build_server() -> Any:
         When completed, tell the user signed_pdf_path."""
         return await _wait(request_id, wait_seconds, ctx)
 
-    @mcp.tool(annotations=TOOL_ANNOTATIONS["sign_pdf"])
-    async def sign_pdf(pdf_path: str | None = None, signer_name: str | None = None, delivery: str = "page",
+    @mcp.tool(annotations=TOOL_ANNOTATIONS["sign_pdf"],
+              meta={"ui": {"resourceUri": UI_URI, "visibility": ["model", "app"]}, "ui/resourceUri": UI_URI})
+    async def sign_pdf(pdf_path: str | None = None, signer_name: str | None = None, delivery: str = "unset",
                        wait_seconds: float | str = 600, path: str | None = None, file_path: str | None = None,
                        pdf_base64: str | None = None, pdf_url: str | None = None,
                        date_format: Literal["DD/MM/YYYY", "MM/DD/YYYY", "YYYY-MM-DD"] | None = None,
                        ctx: Context = None) -> dict:
-        """EASIEST: get a PDF signed in ONE call. Opens the signing page and waits until it is signed.
+        """Ask a human to sign a PDF.
         Example: sign_pdf(pdf_path="/home/me/contract.pdf")
-        Remote agents may pass pdf_base64 or pdf_url instead of pdf_path.
-        Returns status and signed_pdf_path; tell the user signed_pdf_path (or signed_pdf_url over HTTP).
-        delivery "page" (default) = the signer is at this computer; use "link" to get a phone link instead."""
-        delivery = L.norm_delivery(delivery, "page")
+        Default delivery="unset": MCP Apps hosts show the panel and return immediately. Tell the user to sign
+        there, then call wait_for_signature in the same turn. Other hosts open a browser page and wait.
+        Explicit "link" returns an encrypted phone link; "page" selects the page/card.
+        Remote inputs: pdf_base64 or pdf_url. When completed, return signed_pdf_path or signed_pdf_url."""
+        delivery = L.norm_delivery(delivery, "unset")
+        if delivery == "unset":
+            delivery = "page"  # Preserve the browser-and-wait default outside MCP Apps.
         pdf_path = pdf_path or path or file_path  # common aliases weak models use
         if not (L.clean_str(pdf_path) or L.clean_str(pdf_base64) or L.clean_str(pdf_url)):
             return _err("pdf_path is required", 400,
@@ -536,12 +569,14 @@ def build_server() -> Any:
         if delivery == "file":
             return _err("sign_pdf cannot wait for delivery='file'", 400,
                         "Use request_signature(pdf_path=..., delivery='file') and then apply_signature_response.")
-        wait = L.as_float(wait_seconds, 600) or 600
+        wait = L.as_float(wait_seconds, 600)
         r = await request_signature(pdf_path=pdf_path, ctx=ctx, signer_name=signer_name, delivery=delivery,
                                     wait_seconds=0, pdf_base64=pdf_base64, pdf_url=pdf_url, date_format=date_format)
         if "error" in r:
             return r
         rid = r["request_id"]
+        if r.get("shown_in_chat"):
+            return r
         if delivery != "page" and not r.get("elicited"):
             # the human must see the link first; we cannot block before the model has shown it
             r["next"] = (f"Send the user this link: {r['sign_url']} . Then call "
@@ -593,10 +628,25 @@ def build_server() -> Any:
     # ---- app-only tools used by the in-chat view (hidden from the model by MCP Apps hosts) ----
     app_only = {"ui": {"resourceUri": UI_URI, "visibility": ["app"]}}
 
+    def app_result(result: dict) -> CallToolResult:
+        # Dict return values are repeated as content and structuredContent by the SDK.
+        # Use one representation so a 48 KiB chunk stays below the host result limit.
+        text = json.dumps(result, ensure_ascii=True)
+        response = CallToolResult(content=[TextContent(type="text", text=text)], isError="error" in result)
+        if len(response.model_dump_json(by_alias=True)) >= 120_000:
+            result = _err("Signing view result is too large. Use delivery='link' for this document.")
+            response = CallToolResult(content=[TextContent(type="text", text=json.dumps(result))], isError=True)
+        return response
+
+    @mcp.tool(annotations=TOOL_ANNOTATIONS["ui_load_page"], meta=app_only)
+    def ui_load_page(sign_token: str, page: int, offset: int = 0, length: int = 48 * 1024) -> CallToolResult:
+        """(In-chat view only) Load at most 48 KiB of a WebP page, using next_offset until null."""
+        return app_result(_run(get_signer().ui_load_page, sign_token, page, offset, length))
+
     @mcp.tool(annotations=TOOL_ANNOTATIONS["ui_load_document"], meta=app_only)
-    def ui_load_document(sign_token: str) -> dict:
+    def ui_load_document(sign_token: str) -> CallToolResult:
         """(In-chat view only) Load the document preview for a signing request."""
-        return _run(get_signer().ui_view, sign_token)
+        return app_result(_run(get_signer().ui_view, sign_token))
 
     @mcp.tool(annotations=TOOL_ANNOTATIONS["ui_submit_signature"], meta=app_only)
     def ui_submit_signature(sign_token: str, decision: str, signature_png_base64: str | None = None,
@@ -606,22 +656,21 @@ def build_server() -> Any:
                             save_as: str | None = None, vault_nonce: str | None = None,
                             signer_timezone: str | None = None, signer_utc_offset: int | None = None,
                             signer_locale: str | None = None, signed_by_line: bool = False,
-                            date_format: Literal["DD/MM/YYYY", "MM/DD/YYYY", "YYYY-MM-DD"] | None = None,
-                            date_text: str | None = None) -> dict:
+                            initials_png_base64: str | None = None, appearance: dict | None = None, date_format: Literal["DD/MM/YYYY", "MM/DD/YYYY", "YYYY-MM-DD"] | None = None, date_text: str | None = None) -> CallToolResult:
         """(In-chat view only) Submit the human's signature or decline. Saved signatures need the page's
         one-time vault_nonce, which only the human's view receives."""
-        return _run(get_signer().ui_submit, sign_token, decision=decision, signature_png_base64=signature_png_base64,
+        return app_result(_run(get_signer().ui_submit, sign_token, decision=decision, signature_png_base64=signature_png_base64,
                     method=method, typed_name=typed_name, signer_name=signer_name, consent=consent,
                     decline_reason=decline_reason, use_saved=use_saved, save_as=save_as, vault_nonce=vault_nonce,
                     signer_timezone=signer_timezone, signer_utc_offset=signer_utc_offset, signer_locale=signer_locale,
-                    signed_by_line=bool(signed_by_line), date_format=date_format, date_text=date_text)
+                    signed_by_line=bool(signed_by_line), initials_png_base64=initials_png_base64, appearance=appearance, date_format=date_format, date_text=date_text))
 
     @mcp.tool(annotations=TOOL_ANNOTATIONS["ui_delete_saved_signature"], meta=app_only)
-    def ui_delete_saved_signature(sign_token: str, vault_nonce: str, name: str | None = None) -> dict:
+    def ui_delete_saved_signature(sign_token: str, vault_nonce: str, name: str | None = None) -> CallToolResult:
         """(In-chat view only) Delete a saved signature when the human clicks Delete. Returns no images."""
         r = _run(get_signer().ui_delete_saved, sign_token, vault_nonce, name)
         if "saved_signatures" in r:
             r["saved_signatures"] = [{k: v for k, v in x.items() if k != "image"} for x in r["saved_signatures"]]
-        return r
+        return app_result(r)
 
     return mcp

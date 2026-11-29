@@ -181,6 +181,23 @@ def _mcp_call(srv):
     return call
 
 
+@pytest.mark.parametrize("wait_seconds", [0, "0", "0s"])
+def test_sign_pdf_zero_wait_returns_browser_page(env, pdf_file, wait_seconds):
+    import anyio
+    from gotoquill.mcp_server import build_server
+
+    async def flow():
+        call = _mcp_call(build_server())
+        with anyio.fail_after(3):
+            result = await call("sign_pdf", {"pdf_path": str(pdf_file), "wait_seconds": wait_seconds})
+        assert result["status"] == "pending"
+        assert result["sign_url"].startswith("http://127.0.0.1:")
+        assert httpx.get(result["sign_url"]).status_code == 200
+        await call("cancel_request", {"request_id": result["request_id"]})
+
+    anyio.run(flow)
+
+
 def test_mcp_tools_and_ui_resource(env, pdf_file):
     import anyio
 
@@ -191,7 +208,7 @@ def test_mcp_tools_and_ui_resource(env, pdf_file):
     async def flow():
         tools = {t.name: t for t in await srv.list_tools()}
         assert set(tools) == {"request_signature", "sign_pdf", "get_signature_status", "wait_for_signature", "connect_notifications", "cancel_request", "apply_signature_response",
-                              "ui_load_document", "ui_submit_signature", "ui_delete_saved_signature"}
+                              "ui_load_document", "ui_load_page", "ui_submit_signature", "ui_delete_saved_signature"}
         meta = tools["request_signature"].meta or {}
         assert meta["ui"]["resourceUri"] == UI_URI
         assert tools["ui_submit_signature"].meta["ui"]["visibility"] == ["app"]
@@ -219,7 +236,7 @@ def test_mcp_tools_and_ui_resource(env, pdf_file):
         req2 = await call("request_signature", {"pdf_path": str(pdf_file), "open_browser": False, "delivery": "page",
                                                 "output_path": str(pdf_file.with_name("chat.pdf"))})
         view = await call("ui_load_document", {"sign_token": req2["sign_token"]})
-        assert view["pages"][0].startswith("data:image/png;base64,") and view["status"] == "pending"
+        assert "pages" not in view and view["page_count"] > 0 and view["status"] == "pending"
         b = sign_body()
         assert (await call("ui_submit_signature", {"sign_token": req2["sign_token"], **b}))["status"] == "signed"
         st2 = await call("get_signature_status", {"request_id": req2["request_id"], "wait_seconds": 10})

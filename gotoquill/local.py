@@ -86,6 +86,8 @@ class Session:
     finalized: bool = False
     done: threading.Event = field(default_factory=threading.Event)
     timer: threading.Timer | None = None
+    page_image_number: int | None = None
+    page_image: bytes = b""
 
 
 class LocalSigner:
@@ -191,24 +193,51 @@ class LocalSigner:
             self._close(s)
 
     # ---------- signer actions without HTTP (used by the MCP Apps in-chat view) ----------
-    def ui_view(self, sign_token: str, width_px: int = 800) -> dict:
-        svc = get_service()
-        v = svc.signer_view(sign_token, vault_once=True)
+    def ui_view(self, sign_token: str) -> dict:
+        """Metadata only. Page bytes travel through ui_load_page in bounded chunks."""
+        v = get_service().signer_view(sign_token, vault_once=True)
         v.pop("_id", None)
-        pages = []
-        if v["status"] == "pending":
-            from . import pdf
-            data = svc._doc_path(self._rid_for(sign_token), "pdf").read_bytes()
-            for p in range(1, min(v["page_count"], 50) + 1):
-                png = pdf.render_page_png(data, p, width_px)
-                pages.append("data:image/png;base64," + base64.b64encode(png).decode())
-        return {**v, "pages": pages}
+        return v
+
+    def _page_image(self, sign_token: str, page: int) -> bytes:
+        """Keep only the most recent page per session, and revalidate on every read."""
+        from io import BytesIO
+        from PIL import Image
+        from . import pdf
+
+        svc = get_service()
+        d = svc._by_sign_token(sign_token)
+        if d["status"] != "pending":
+            raise SignError(f"this link is {d['status']}", 410)
+        if not 1 <= page <= d["page_count"]:
+            raise SignError("page is out of range")
+        session = self._get(self._rid_for(sign_token))
+        with self._lock:
+            if session.page_image_number != page:
+                png = pdf.render_page_png(svc._doc_path(d["id"], "pdf").read_bytes(), page, 1000)
+                out = BytesIO()
+                with Image.open(BytesIO(png)) as image:
+                    image.convert("RGB").save(out, format="WEBP", quality=85)
+                session.page_image = out.getvalue()
+                session.page_image_number = page
+            return session.page_image
+
+    def ui_load_page(self, sign_token: str, page: int, offset: int = 0, length: int = 48 * 1024) -> dict:
+        if offset < 0 or length <= 0:
+            raise SignError("offset must be nonnegative and length must be positive")
+        data = self._page_image(sign_token, page)
+        if offset > len(data):
+            raise SignError("offset is past the end of the page")
+        end = min(len(data), offset + min(length, 48 * 1024))
+        return {"page": page, "offset": offset, "mime_type": "image/webp", "byte_length": len(data),
+                "data": base64.b64encode(data[offset:end]).decode(),
+                "next_offset": end if end < len(data) else None}
 
     def ui_delete_saved(self, sign_token: str, vault_nonce: str | None, name: str | None = None) -> dict:
         return get_service().delete_saved(sign_token, vault_nonce, name)
 
     def ui_submit(self, sign_token: str, **body: Any) -> dict:
-        r = get_service().submit(sign_token, **body, include_pdf=True, ip="mcp-app", user_agent="MCP Apps in-chat view")
+        r = get_service().submit(sign_token, **body, ip="mcp-app", user_agent="MCP Apps in-chat view")
         self._on_submit(sign_token, r["status"])
         try:
             r = {**r, "request_id": self._rid_for(sign_token)}
@@ -263,6 +292,7 @@ class LocalSigner:
         s.done.set()
 
     def _close(self, s: Session) -> None:
+        s.page_image_number, s.page_image = None, b""
         if s.timer:
             s.timer.cancel()
         if s.tunnel:

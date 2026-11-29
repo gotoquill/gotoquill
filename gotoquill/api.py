@@ -16,6 +16,8 @@ LOCAL_HOSTS = {"127.0.0.1", "localhost", "[::1]"}
 
 class SubmitBody(BaseModel):
     decision: Literal["sign", "decline"]
+    initials_png_base64: str | None = None
+    appearance: dict | None = None
     signature_png_base64: str | None = None
     method: Literal["drawn", "typed"] | None = None
     typed_name: str | None = None

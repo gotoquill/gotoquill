@@ -121,7 +121,12 @@ def test_url_elicitation_capability_detection():
     assert not client_supports_url_elicitation(mk(None))
 
 
-def test_mcp_default_returns_link(env, pdf_file):
+def test_mcp_default_returns_link(env, pdf_file, monkeypatch):
+    from types import SimpleNamespace
+    from gotoquill import mcp_server
+    non_ui = SimpleNamespace(client_capabilities={})
+    supports_ui = mcp_server.client_supports_ui
+    monkeypatch.setattr(mcp_server, "client_supports_ui", lambda _: supports_ui(non_ui))
     import anyio
     from mcp.client.session import ClientSession  # noqa: F401
     from gotoquill.mcp_server import build_server

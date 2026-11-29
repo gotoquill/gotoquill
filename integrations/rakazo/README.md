@@ -12,7 +12,7 @@ This folder is not listed in the Rakazo marketplace yet, and Gotoquill has not b
 
 ## Connection and signing
 
-The Streamable HTTP MCP URL is `https://mcp.gotoquill.com/mcp`.
+For the hosted connection, see the [connection guide](https://gotoquill.com/docs/connect/).
 
 OAuth is discovered from the server. In **Integrations**, users choose **Sign in** or **Connect OAuth** and authorize in the browser. No credentials, tokens, or OAuth client settings are stored in these files. Never supply credentials in chat.
 

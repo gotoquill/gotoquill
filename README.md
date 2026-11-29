@@ -14,13 +14,12 @@ Gotoquill lets AI assistants ask a person to sign a PDF, with explicit human con
 
 ## Quickstart
 
-For hosted signing, connect your assistant to `https://mcp.gotoquill.com/mcp`. See the [setup guides](https://gotoquill.com/support/). Ask it to request your signature on a PDF, review the document, and confirm in the signing UI.
-
-For your first Cloud chat, paste:
-
-> Create a short sample NDA between my company and Dana Cohen, then let me sign it.
-
-Run Local with `uvx gotoquill mcp`. Source: [gotoquill/gotoquill](https://github.com/gotoquill/gotoquill). See the client configurations below. The following workflow describes local sealed-link signing.
+Run Local with `npx -y gotoquill mcp` after the first npm release. Until then, use
+the checkout build below. Gotoquill runs on your machine for one user, without
+an account. Ask your assistant to request your signature on a PDF, then review
+and consent in the signing UI. Local MCP defaults to an in-chat card when the
+host advertises MCP Apps, and to an encrypted link otherwise. The following
+workflow describes explicit `delivery="link"` signing.
 
 The agent calls one tool with a PDF path and gets back a **link** (and a QR code).
 You open it on your phone or any computer, see the document, draw or type your
@@ -30,8 +29,8 @@ saved next to the original file, on the agent's computer.
 
 - No account, no server of your own. The link is **end-to-end encrypted**: the secret key is in the
   part of the link after `#`, which browsers never send to any server.
-- Other ways are still there: a local page on `127.0.0.1` / inside the chat (`delivery="page"`) and an
-  offline file (`delivery="file"`).
+- MCP Apps hosts show the in-chat card by default. Explicit `delivery="page"` uses that card or a browser
+  page on `127.0.0.1`; `delivery="file"` creates an offline file.
 - Output: `contract - signed.pdf` and `contract - signed.audit.json` (who, when, SHA-256 of both files).
 - Auto-placement: signature form fields first, else labels such as *Signature*, *Sign here*, *חתימת המבוטח*
   (also reversed RTL text), *Firma*, *Unterschrift*, *Assinatura*, *Podpis*, *Подпись*, *توقيع*, *署名*, next to
@@ -47,64 +46,83 @@ saved next to the original file, on the agent's computer.
 
 ## Install
 
-Python 3.10 through 3.13 and [uv](https://docs.astral.sh/uv/) are required:
+After the first npm release, use Node.js 20+:
 
 ```bash
-uvx gotoquill mcp
+npx -y gotoquill mcp
 ```
 
-For a persistent executable (including self-hosted Rakazo), use `uv tool install gotoquill`,
-then `gotoquill mcp`. Use an absolute executable path if your host does not inherit your PATH.
-Developers can clone [the source](https://github.com/gotoquill/gotoquill) and follow the setup in [CONTRIBUTING.md](CONTRIBUTING.md#development).
+The npm 0.4.0 commands and client configurations below are prepared for release;
+they are not available until that release is published. The intended source is
+[gotoquill/gotoquill](https://github.com/gotoquill/gotoquill). For an authorized
+checkout, build and launch locally:
 
-Choose Cloud or Local and follow Choose / Connect / Verify / Switch at the
-[connection chooser](https://gotoquill.com/#connect). Connect and verify the
-destination before retiring the previous connection after pending work finishes.
-Switching changes where new requests are created, without moving PDFs or requests.
+```bash
+npm ci --prefix packages/engine
+npm run build --prefix packages/engine
+npm ci --prefix packages/ts
+npm run bundle --prefix packages/ts
+node packages/ts/dist/gotoquill.mjs mcp
+```
+
+For a persistent npm executable after release: `npm install -g gotoquill`.
+For self-hosted Rakazo, install the executable ahead of time and configure its
+absolute path; do not use an on-demand package runner there.
+
+`uvx gotoquill mcp` is the Python 3.10+ alternative after PyPI 0.4.0 is released.
+It ships the same TypeScript bundle and **defaults to TypeScript when Node 20+
+is available**. Otherwise it uses Python with one clear stderr notice.
+`GOTOQUILL_ENGINE=python` explicitly selects Python; `GOTOQUILL_ENGINE=ts`
+requires Node 20+ and fails clearly if it is unavailable.
+Nothing downloads a Node runtime. See [implementation status](docs/ts/README.md).
 
 ## Add it to your agent
 
+These npm configurations require the first npm release. Enable
+`chat.mcp.apps.enabled` in VS Code for the signing card. For a checkout, use
+command `node` and args `["/absolute/path/to/dist/gotoquill.mjs", "mcp"]`.
+
 **Claude Desktop**: in Settings → Developer → Edit Config (`claude_desktop_config.json`):
 ```json
-{"mcpServers": {"gotoquill": {"command": "uvx", "args": ["gotoquill", "mcp"]}}}
+{"mcpServers": {"gotoquill": {"command": "npx", "args": ["-y", "gotoquill", "mcp"]}}}
 ```
 
 **Claude Code**:
 ```bash
-claude mcp add gotoquill -- uvx gotoquill mcp
+claude mcp add gotoquill -- npx -y gotoquill mcp
 ```
 
 **Cursor**: `~/.cursor/mcp.json` (or `.cursor/mcp.json` in a project):
 ```json
-{"mcpServers": {"gotoquill": {"command": "uvx", "args": ["gotoquill", "mcp"]}}}
+{"mcpServers": {"gotoquill": {"command": "npx", "args": ["-y", "gotoquill", "mcp"]}}}
 ```
 
 **VS Code (Copilot)**:
 ```bash
-code --add-mcp '{"name":"gotoquill","command":"uvx","args":["gotoquill","mcp"]}'
+code --add-mcp '{"name":"gotoquill","command":"npx","args":["-y","gotoquill","mcp"]}'
 ```
 
 **Goose**:
 ```bash
-goose session --with-extension "uvx gotoquill mcp"
+goose session --with-extension "npx -y gotoquill mcp"
 ```
 (or add it for good with `goose configure` → Add Extension → Command-line Extension, using the same command)
 
 **Codex CLI / ChatGPT desktop (Codex)**:
 ```bash
-codex mcp add gotoquill -- uvx gotoquill mcp
+codex mcp add gotoquill -- npx -y gotoquill mcp
 ```
 
 **Gemini CLI**:
 ```bash
-gemini mcp add --trust --timeout 900000 gotoquill gotoquill mcp
+gemini mcp add --trust --timeout 900000 gotoquill npx -y gotoquill mcp
 ```
 Use `--trust` (or `"trust": true` on the server in `.gemini/settings.json`). Without it, headless `gemini -p` runs wait forever for a tool confirmation (gemini-cli #11459). The long `timeout` covers `wait_for_signature`.
 
 **LangChain / LangGraph (Python and TypeScript)**: follow the runnable
 [Python example](examples/langchain-python/README.md) or
 [TypeScript example](examples/langchain-typescript/README.md). Both support an
-installed Local executable or Cloud OAuth by changing one connection block.
+installed Local executable.
 They use the current official adapters and the shared unpublished helpers.
 Present the browser signing link and wait for human UI consent; there is no
 in-chat signing card in these integrations.
@@ -117,9 +135,10 @@ Then just ask: *"Get my signature on ~/Downloads/contract.pdf."*
 
 | Tool | What it does |
 | --- | --- |
-| `request_signature(pdf_path, ...)` | Returns `request_id`, `sign_url`, `qr_png_path`, `qr_ascii`, `output_path`. Options: `delivery` (`"link"` default, `"page"`, `"file"`), `output_path`, `signer_name`, `message`, `add_date`, `placements`, `expires_in_minutes`, `open_browser`, `return_to` (Back-to-chat target, see below), `wait_seconds` (default 0; block until final, max 600). |
+| `request_signature(pdf_path, ...)` | Returns `request_id` and `output_path`, with `shown_in_chat` for the card or `sign_url` and QR fields for the sealed link. Options: `delivery` (`"unset"` default: card in MCP Apps hosts, link elsewhere; explicit `"link"`, `"page"`, `"file"`), `output_path`, `signer_name`, `message`, `add_date`, `placements`, `expires_in_minutes`, `open_browser`, `return_to` (Back-to-chat target, see below), `wait_seconds` (max 600; in-chat requests always return immediately; opened browser tabs auto-wait up to 120 seconds). |
+| `sign_pdf(pdf_path, ...)` | In MCP Apps hosts, shows the card and returns immediately. Elsewhere, opens a browser page and waits as before. Explicit `delivery="link"` returns a sealed link. Follow `next_call` to wait in the same turn. |
 | `get_signature_status(request_id, wait_seconds=0)` | `pending`, `completed`, `declined`, `expired` or `cancelled`. When completed it gives `output_path`/`signed_pdf_path`, `audit_path`, `signed_preview_png_path` and `next` (send the signed PDF back to the signer in chat right away, unasked). Use `wait_seconds` (up to 600) to wait for the human. For links, this is when the reply is fetched and the PDF is signed. |
-| `wait_for_signature(request_id, wait_seconds=600)` | Same result as `get_signature_status`, waiting by default. Call it right after sending the link, in the same turn, and again while pending. In MCP it is async and sends progress notifications, so the server stays responsive. |
+| `wait_for_signature(request_id, wait_seconds=600)` | Same result as `get_signature_status`, waiting by default. Call it right after showing the panel or sending the link, in the same turn, and again while pending. In MCP it is async and sends progress notifications, so the server stays responsive. |
 | `connect_notifications(...)` | One-time setup: saves notify targets (OpenClaw, webhook, Telegram) that every later request uses automatically. `action="status"` / `"test"` / `"remove"`. See below. |
 | `cancel_request(request_id)` | Cancels and closes the page. |
 | `apply_signature_response(request_id, response_path or response_text)` | Finishes a `delivery="file"` request with the reply the signer sent back. |
@@ -243,7 +262,7 @@ No chat host wakes the model on its own, so gotoquill also makes it one tap for 
 
   CLI: `gotoquill sign contract.pdf --return-to whatsapp:+15550102000`.
 
-## Sealed link (the default)
+## Sealed link (default without MCP Apps)
 
 How it works, in simple words:
 
@@ -252,7 +271,7 @@ How it works, in simple words:
 2. It drops the locked box at a public mailbox , [ntfy.sh](https://ntfy.sh) by default (free, no account),
    or the open-source [gotoquill relay](relay/README.md) (`GOTOQUILL_RELAY_TYPE=gotoquill`) for hosts that
    block ntfy , under a random 43-character name. A second random name is for the answer. There is **no
-   shared public gotoquill relay**: each user deploys on **their own Cloudflare account** (free, one
+   shared public gotoquill relay**: each user deploys on **their own hosting account** (free, one
    command , see [`relay/README.md`](relay/README.md)).
 3. You get a link like `https://example.github.io/gotoquill/#v=1&q=…&a=…&k=…`. The part after `#`
    (mailbox names and key) never leaves your browser. The page removes it from the address bar right away.
@@ -269,7 +288,7 @@ records too. If the agent's app supports MCP URL elicitation, it is asked to off
 directly; otherwise the link comes back as text (with `qr_png_path` and `qr_ascii` for a QR code).
 
 Settings: `GOTOQUILL_RELAY_URL` / `GOTOQUILL_RELAY` (ntfy base **or your** gotoquill Worker URL ,
-**required** when using gotoquill / cloud mode), `GOTOQUILL_RELAY_TYPE` (`ntfy` or `gotoquill`),
+**required** when using a configured relay), `GOTOQUILL_RELAY_TYPE` (`ntfy` or `gotoquill`),
 `GOTOQUILL_CLOUD=1` (prefers gotoquill; still needs your URL , see [`relay/README.md`](relay/README.md)),
 and `GOTOQUILL_PAGE_BASE` (where the signing page is hosted; `GOTOQUILL_PAGE_URL` also works). If that page isn't reachable (checked with a
 3 s request, cached for 10 min), gotoquill falls back to the self-contained `sign.html` file and returns
@@ -285,7 +304,7 @@ loaded from other sites. Put it on any static host with **https** (the browser c
   branch). Note: GitHub Pages is free only for **public** repos; private repos need a paid plan
   (Pro/Team/Enterprise). The default `https://example.github.io/gotoquill/` is a placeholder until it is
   published there.
-- Netlify, Cloudflare Pages, any web server: upload `web/` as is.
+- Any static HTTPS web server: upload `web/` as is.
 - For a quick local test: `python -m http.server -d web 8000 --bind 127.0.0.1` and
   `GOTOQUILL_PAGE_URL=http://127.0.0.1:8000/` (only works on that computer).
 
@@ -293,18 +312,34 @@ The page host never sees your document or signature: it only serves the same two
 
 ## On this computer (`delivery="page"`)
 
-A signing page opens in your browser on `127.0.0.1`. If the browser can't be opened (for example over
-SSH), the agent gets the `sign_url` and can show it to you.
+In MCP Apps hosts, the signing card opens inside the chat. Elsewhere, a signing page opens in your browser
+on `127.0.0.1`. If the browser cannot be opened, the agent gets `sign_url` to show you.
 
 ## In-chat signing (MCP Apps)
 
-gotoquill supports [MCP Apps](https://modelcontextprotocol.io/docs/extensions/apps)
-(spec 2026-01-26). `request_signature` points to the UI resource
-`ui://gotoquill/sign.html`. If your app says it supports MCP Apps, the signing
-page shows up inside the chat and no browser tab opens. The page has an
-"Open in browser instead" link. Apps without MCP Apps support just get the
-browser page, so nothing changes for them. This needs `delivery="page"`; with the default link mode
-the in-chat view just shows the link.
+Gotoquill Local serves a self-contained signing card at `ui://gotoquill/sign-v2.html`.
+The old `ui://gotoquill/sign.html` URI remains readable for cached hosts. Both
+`request_signature` and `sign_pdf` advertise the card. When the host advertises
+`io.modelcontextprotocol/ui` in `capabilities.extensions` or `experimental`, the
+card is the default and no browser tab opens. Both tools return immediately so
+the host can display the card. Tell the user to sign in the panel, then call
+`wait_for_signature` in the same turn and repeat while pending.
+
+Without that capability, `request_signature` defaults to the encrypted sealed
+link. `sign_pdf` retains its browser page and blocking wait. Explicit delivery
+values are honored; use `delivery="link"` for an encrypted link in any host.
+The CLI and direct Python API retain their existing defaults.
+
+In the in-chat signing panel, page images, your name, signature and signing details pass through the MCP host. The PDF is stamped on the computer running Gotoquill Local. Choose an encrypted signing link to keep the document out of the host's signing panel.
+
+**עברית:** <span lang="he" dir="rtl">בלוח החתימה בתוך הצ'אט, תמונות דפי המסמך, שמכם, חתימתכם ופרטי החתימה עוברים דרך מארח ה-MCP. החתימה מוטבעת בקובץ ה-PDF במחשב שמריץ את Gotoquill Local. בחרו בקישור חתימה מוצפן כדי להשאיר את המסמך מחוץ ללוח החתימה של המארח.</span>
+
+If the PDF was already uploaded to the chat, selecting a link cannot remove that copy.
+The card itself makes no
+remote script, style, font or image loads. Local renders preview pages and
+transports them as WebP chunks of at most 48 KiB through app-only tools.
+See [Local MCP Apps and host defaults](docs/LOCAL-MCP-APPS.md) for the host matrix
+and test coverage.
 
 ## Saved signature (optional)
 
@@ -340,48 +375,10 @@ Honest limits: this keeps the signature away from the agent's *tools*. A program
 to your files (and your unlocked keychain) could still read it, just like any other file you own. Also, the
 signed PDF itself of course contains the signature image.
 
-## Cloudflare tunnel phone link (deprecated)
-
-Use the sealed link instead. This older option still works for now:
-
-Normally the signing page lives on `127.0.0.1`, so only the computer running the agent can open it.
-If your agent runs somewhere else (for example a cloud assistant's computer) and you are on your phone,
-turn on **phone link**:
-
-- MCP / Python: `request_signature(pdf_path=..., share_link=true)`
-- Command line: `gotoquill sign contract.pdf --share-link`
-- Or always on: `GOTOQUILL_SHARE_LINK=1`
-
-What happens:
-
-1. gotoquill starts a free, temporary [Cloudflare quick tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/do-more-with-tunnels/trycloudflare/)
-   (`cloudflared`, no account needed) to that one signing page.
-2. You get a link like `https://some-random-words.trycloudflare.com/s/<one-time-token>` as `sign_url`
-   (the local address is still in `local_url`). Open it on any phone or browser and sign.
-3. When you sign, decline, cancel, or the link expires, the tunnel is shut down.
-
-Safety rules for phone links:
-
-- The link works for **that one request only** (the page accepts only `localhost` or that exact tunnel name).
-- It expires sooner: **15 minutes** by default (`GOTOQUILL_SHARE_TTL_MINUTES`, or `expires_in_minutes`).
-- It is one-time, and it locks after too many wrong guesses or failed submits.
-- The audit record says `"delivery": "share link via tunnel"`.
-
-Privacy: the page and your signature travel through Cloudflare's network, encrypted with HTTPS.
-Nothing is stored at Cloudflare or anywhere else online; the signed PDF is written only on the agent's computer.
-
-`cloudflared` is used from your `PATH` (or `GOTOQUILL_CLOUDFLARED=/path/to/cloudflared`). If it is missing,
-gotoquill downloads it once from the official GitHub release (`github.com/cloudflare/cloudflared`) into your
-cache folder (`~/.cache/gotoquill/bin`, `~/Library/Caches/gotoquill/bin`, or `%LOCALAPPDATA%\gotoquill\bin`)
-and checks its SHA-256 against the release before running it. Works on Linux, macOS and Windows.
-The tunnel needs outbound port 7844 (UDP, or TCP with `GOTOQUILL_TUNNEL_PROTOCOL=http2`) to Cloudflare.
-If the tunnel cannot start (no internet, firewall), you get a clear error and nothing is shared;
-sign on the agent's computer instead, or install `cloudflared` yourself.
-
 ## No connection? Sign with a file
 
 Sometimes the agent and you can't reach each other at all. For example the
-agent runs in the cloud and you are on your Android phone. Then use file mode:
+agent runs on another computer and you are on your Android phone. Then use file mode:
 
 1. The agent calls `request_signature(pdf_path, delivery="file")`. It writes
    one file, like `Contract - sign.html`, and sends it to you in the chat.
@@ -429,22 +426,11 @@ gotoquill apply req_123 "Contract signature.gotoquill"   # or paste the GOTOQUIL
 gotoquill sign contract.pdf --link --no-wait --on-complete-command 'notify-send "$GOTOQUILL_STATUS"'
 gotoquill wait req_123 --timeout 3600       # blocks; exit 0 signed, 3 declined, 4 expired, 5 cancelled, 6 timeout
 gotoquill mcp                               # run the MCP server (stdio); also the default
-gotoquill mcp --http --port 8787            # Streamable HTTP at /mcp (for cloud assistants)
-gotoquill tunnel                            # HTTP MCP + Cloudflare quick tunnel; print public URL
 ```
 
-### Cloud assistants (ChatGPT / Claude / Muse)
-
-Desktop hosts use stdio. For **ChatGPT custom MCP (Dots)**, **Claude.ai / Cowork / Duet
-custom connectors**, and **Meta Muse**, run a tunnel so the vendor’s cloud can reach
-your laptop:
-
-```bash
-gotoquill tunnel    # prints https://….trycloudflare.com/mcp + a one-time pairing code
-```
-
-Paste that URL as a custom connector (OAuth). Details, auth per host, PDF in/out, and a
-phone/laptop checklist: **[docs/CLOUD-ASSISTANTS.md](docs/CLOUD-ASSISTANTS.md)**.
+HTTP MCP, OAuth and tunnels are not implemented in the npm CLI. The Python
+wrapper retains its existing implementation for those commands. Local stdio
+signing does not need a remote server or account.
 
 ## Python
 
@@ -473,7 +459,7 @@ tools.call(name, arguments)           # run a tool call (arguments: dict or JSON
 | `GOTOQUILL_OPEN_BROWSER` | `1` | set `0` to never open a browser |
 | `GOTOQUILL_TTL_MINUTES` | `30` | how long a link stays valid |
 | `GOTOQUILL_MAX_PDF_MB` | `50` | max PDF size |
-| `GOTOQUILL_RELAY_URL` (alias `GOTOQUILL_RELAY`) | `https://ntfy.sh` | ntfy base, **or your** gotoquill Worker (required for gotoquill/cloud) |
+| `GOTOQUILL_RELAY_URL` (alias `GOTOQUILL_RELAY`) | `https://ntfy.sh` | ntfy base, **or your** gotoquill Worker (required for a configured relay) |
 | `GOTOQUILL_RELAY_TYPE` | auto (`ntfy`) | `ntfy` or `gotoquill` (see [`relay/README.md`](relay/README.md)) |
 | `GOTOQUILL_CLOUD` | unset | `1` prefers gotoquill (set by `mcp --http` / `tunnel`); needs your `GOTOQUILL_RELAY_URL` |
 | `GOTOQUILL_PAGE_BASE` (alias `GOTOQUILL_PAGE_URL`) | `https://example.github.io/gotoquill/` | where `web/` is hosted; if unreachable, links fall back to `sign.html` |
@@ -544,8 +530,7 @@ You are solely responsible for:
 - security.
 
 The authors are not liable for lost or altered documents, misuse or any damages. Third-party services, such
-as the ntfy.sh relay, are outside the author's control. Support is best-effort. The hosted Gotoquill Cloud
-service has its own [Terms of Service](https://gotoquill.com/terms/) and [Privacy Policy](https://gotoquill.com/privacy/). Full text:
+as the ntfy.sh relay, are outside the author's control. Support is best-effort. Full text:
 [DISCLAIMER.md](DISCLAIMER.md).
 
 ## License
@@ -562,8 +547,7 @@ Created by [Shay Levi](https://github.com/shay2301).
 ## Licensing FAQ
 
 - **Can I use Local commercially or self-host it?** Yes. Local code is Apache 2.0, including commercial use, modification and self-hosting, subject to the [license](LICENSE) and required notices.
-- **What about Cloud?** Gotoquill Cloud is the separate hosted service intended for paid plans. Charging is not implemented in this change; current service terms still apply. Its implementation is not included in the public tree.
 - **Can released versions lose Apache 2.0?** Released Apache versions stay Apache. The approved [CLA](CLA.md) describes additional rights for the owner without withdrawing those releases.
 - **Can my fork use the Gotoquill name?** Apache 2.0 does not grant trademark rights. See the approved [trademark policy](TRADEMARK.md) for naming and truthful attribution.
 
-The CLA, trademark policy and Cloud data-handling texts were approved by Shay Levi on 23 November 2026 (Asia/Jerusalem). CLA signing remains inactive. This FAQ is not legal advice.
+The CLA and trademark policy were approved by Shay Levi on 23 November 2026 (Asia/Jerusalem). CLA signing remains inactive. This FAQ is not legal advice.

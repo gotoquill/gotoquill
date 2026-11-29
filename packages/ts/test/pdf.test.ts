@@ -12,7 +12,7 @@ async function samplePdf(): Promise<Uint8Array> {
 }
 
 const TINY_PNG = Buffer.from(
-  "iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFUlEQVR42mNk+M9Qz0AEYBxVSF+FABJADveWkH6aAAAAAElFTkSuQmCC",
+  "iVBORw0KGgoAAAANSUhEUgAAASwAAABkCAYAAAA8AQ3AAAACSElEQVR4nO3dS2rrQBBAUeUNvQQvyQvOkrKETP1GDQZ1LNnWp6vqnFEGAfXtggITi0wTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACM5HK93c8+w5H05lat99/ZBzjD5Xq7Vxq03twq9ZZcWE2lQU+T3uwq9JZeWE2FQT/Sm1vmXgvrQeZB9+jNLWPv19kHOMPaIf7+fKe4H719euMJH/CJSoOeJr1/0RtH2INvqcKgH+nt0zu+cAfeU+ZB9+jt0zuuMAc9UsZBP6O3T+94Nj/g5Xq7RwhfI9Og19Dbp3ccuyys9vPI4a/IMOhX6O3Te75dF9Y0jRn9rjWD1huX3rnRendfWM1o4Z+IOOhP6J3Te47DFlYzSvgWIg16C3rn9B5rl4e/+jrA2ZfwKb3P6Y1l5N5dHzRy+B70Pqc3lhF7d3/AOy9fRh603mV64xit97CLHC18b3qX6Y1jlN7DL3CU8KPoXaY3jrM/Jg5xcZG/yPYOvX16Y3rWm3JhNQbdpzcmvckXVhPh+yBb0junN649X88b+pIqD/oveuOq2FtqYTUVB730O3rjqta7pVCXUm3Qeuf01hbyMqoNWu+c3prCXoK/wPTpjala77vCx1cbtN4+vTWkia42aL19enNL85+ff3++vyoNT29u1XrXSrOwmmqD1ptbtd4l6RZWU23QenOr1lve5Xq7v/NmfVR6c6vWCwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAEP8B419EyggVCP4AAAAASUVORK5CYII=",
   "base64",
 );
 
@@ -34,6 +34,26 @@ describe("pdf", () => {
     assert.equal(Buffer.from(signed.subarray(0, 4)).toString(), "%PDF");
     assert.notEqual(sha256(signed), sha256(pdf));
   });
+});
+
+it('stamps independent initials PNGs and keeps dates black', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { PDFRawStream, PDFName, PDFArray, decodePDFRawStream } = await import('pdf-lib');
+  const blueInitials=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAoAAAAUCAYAAAC07qxWAAAAK0lEQVR4nGMUtStlYGBgaGBgYKhnwANYGBgY/uNTAANMxCgaVTiqcMgqBADzUwLwfMwIgQAAAABJRU5ErkJggg==','base64');
+  const signature=readFileSync(new URL('../../conformance/fixtures/sig.png',import.meta.url));
+  const bytes=await stampPdf({pdfBytes:await samplePdf(),placements:[{kind:'signature',x:50,y:100,width:180,height:50},{kind:'initials',x:50,y:180,width:60,height:30},{kind:'date',x:50,y:240,width:150,height:30}],signaturePng:signature,initialsPng:blueInitials,appearance:{version:1,ink_color:'blue',pen_thickness:'bold'},signedAt:new Date('2026-11-26'),requestId:'req_color',signerName:'Dana Cohen'});
+  const doc=await PDFDocument.load(bytes);
+  const images=doc.context.enumerateIndirectObjects().map(([,o])=>o).filter((o):o is InstanceType<typeof PDFRawStream>=>o instanceof PDFRawStream && o.dict.get(PDFName.of('ColorSpace'))?.toString()==='/DeviceRGB');
+  assert.equal(images.length,2);
+  const initials=images.find(im=>im.dict.get(PDFName.of('Height'))?.toString()==='20')!;
+  assert.ok(initials);
+  const initialPixels=decodePDFRawStream(initials).decode();
+  assert.deepEqual([...initialPixels.slice(6,9)],[21,62,117]);
+  const mask=doc.context.lookup(initials.dict.get(PDFName.of('SMask'))!) as InstanceType<typeof PDFRawStream>;
+  assert.deepEqual([...decodePDFRawStream(mask).decode().slice(0,3)],[0,128,255]);
+  const contents=doc.getPage(0).node.Contents() as InstanceType<typeof PDFArray>;
+  const ops=contents.asArray().map(ref=>Buffer.from(decodePDFRawStream(doc.context.lookup(ref) as InstanceType<typeof PDFRawStream>).decode()).toString()).join('\n');
+  assert.match(ops,/0 0 0 rg/);
 });
 
 import UPNGModule from "@pdf-lib/upng";

@@ -85,6 +85,7 @@ TOOL_ANNOTATIONS: dict[str, Any] = {
         destructive=False,
         open_world=False,
     ),
+    "ui_load_page": tool_annotations(title="Load a preview page chunk", read_only=True),
     "ui_submit_signature": tool_annotations(
         title="Submit human signature or decline",
         read_only=False,
@@ -100,18 +101,17 @@ TOOL_ANNOTATIONS: dict[str, Any] = {
 }
 
 
-def merge_resource_meta(base: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Preserve the existing Local UI metadata without a hosted-package import."""
-    from .envcompat import env_get
+def merge_resource_meta(base: dict[str, Any] | None = None, *, connector_url: str | None = None) -> dict[str, Any]:
+    """Self-contained Local card. Only HTTP with a known connector URL gets a domain."""
+    import hashlib
 
-    public_base = (env_get("CLOUD_PUBLIC_BASE") or env_get("PUBLIC_BASE")
-                   or "https://mcp.gotoquill.com").rstrip("/")
-    widget = (env_get("CLOUD_WIDGET_DOMAIN") or "").strip() or public_base
-    domains = [public_base]
     out = dict(base or {})
     ui = dict(out.get("ui") or {})
-    ui.update(prefersBorder=True, domain=widget,
-              csp={"connectDomains": domains, "resourceDomains": list(domains)})
+    ui.pop("domain", None)
+    ui.pop("csp", None)
+    ui["prefersBorder"] = True
+    if connector_url:
+        ui["domain"] = hashlib.sha256(connector_url.encode()).hexdigest()[:32] + ".claudemcpcontent.com"
     out["ui"] = ui
-    out["openai/widgetCSP"] = {"connect_domains": list(domains), "resource_domains": list(domains)}
+    out.pop("openai/widgetCSP", None)
     return out

@@ -102,9 +102,9 @@ class Rect:
         return Rect(max(self.x0, o.x0), max(self.y0, o.y0), min(self.x1, o.x1), min(self.y1, o.y1))
 
 
-def text_length(text: str, fontsize: float) -> float:
+def text_length(text: str, fontsize: float, fontname: str = FONT) -> float:
     from reportlab.pdfbase.pdfmetrics import stringWidth
-    return stringWidth(text, FONT, fontsize)
+    return stringWidth(text, fontname, fontsize)
 
 
 def _rgb(c) -> tuple | None:
@@ -326,10 +326,10 @@ class Page:
             pass
         w.field_value = text
 
-    def insert_text(self, point, text: str, fontsize: float = 11, color=(0, 0, 0)) -> None:
+    def insert_text(self, point, text: str, fontsize: float = 11, color=(0, 0, 0), fontname: str = FONT) -> None:
         x, y = point
-        self._ops.append(("text", (float(x), float(y)), text, float(fontsize), color))
-        tw = text_length(text, fontsize)
+        self._ops.append(("text", (float(x), float(y)), text, float(fontsize), color, fontname))
+        tw = text_length(text, fontsize, fontname)
         self._extra_words.append((x, y - fontsize * 0.93, x + tw, y + fontsize * 0.22, text, 1, 10 ** 6 + len(self._ops), 0))
 
     def insert_image(self, rect: Rect, png: bytes) -> None:
@@ -353,9 +353,9 @@ class Page:
             c.saveState()
             c.transform(*M)
             if op[0] == "text":
-                _, (x, y), text, fs, color = op
+                _, (x, y), text, fs, color, fontname = op
                 c.translate(x, y); c.scale(1, -1)
-                c.setFillColorRGB(*color); c.setFont(FONT, fs)
+                c.setFillColorRGB(*color); c.setFont(fontname, fs)
                 c.drawString(0, 0, text)
             elif op[0] == "image":
                 r = op[1]

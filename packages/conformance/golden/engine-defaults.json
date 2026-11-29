@@ -1,0 +1,479 @@
+{
+  "date-candidate-update": {
+    "detection": {
+      "placements": [
+        {
+          "kind": "signature",
+          "page": 1,
+          "x": 72,
+          "y": 500,
+          "width": 200,
+          "height": 40,
+          "field_name": "ClientSignature"
+        },
+        {
+          "kind": "date",
+          "page": 1,
+          "x": 296,
+          "y": 518,
+          "width": 120,
+          "height": 22
+        }
+      ],
+      "unfilledBlocks": []
+    },
+    "rasters": [
+      "default-date-candidate-update-1.png"
+    ]
+  },
+  "date-date": {
+    "detection": {
+      "placements": [
+        {
+          "kind": "signature",
+          "page": 1,
+          "x": 72,
+          "y": 500,
+          "width": 200,
+          "height": 40,
+          "field_name": "ClientSignature"
+        },
+        {
+          "kind": "date",
+          "page": 1,
+          "x": 180,
+          "y": 580,
+          "width": 140,
+          "height": 22
+        }
+      ],
+      "unfilledBlocks": []
+    },
+    "rasters": [
+      "default-date-date-1.png"
+    ]
+  },
+  "date-dated": {
+    "detection": {
+      "placements": [
+        {
+          "kind": "signature",
+          "page": 1,
+          "x": 72,
+          "y": 500,
+          "width": 200,
+          "height": 40,
+          "field_name": "ClientSignature"
+        },
+        {
+          "kind": "date",
+          "page": 1,
+          "x": 180,
+          "y": 580,
+          "width": 140,
+          "height": 22
+        }
+      ],
+      "unfilledBlocks": []
+    },
+    "rasters": [
+      "default-date-dated-1.png"
+    ]
+  },
+  "date-datum": {
+    "detection": {
+      "placements": [
+        {
+          "kind": "signature",
+          "page": 1,
+          "x": 72,
+          "y": 500,
+          "width": 200,
+          "height": 40,
+          "field_name": "ClientSignature"
+        },
+        {
+          "kind": "date",
+          "page": 1,
+          "x": 180,
+          "y": 580,
+          "width": 140,
+          "height": 22
+        }
+      ],
+      "unfilledBlocks": []
+    },
+    "rasters": [
+      "default-date-datum-1.png"
+    ]
+  },
+  "date-fecha": {
+    "detection": {
+      "placements": [
+        {
+          "kind": "signature",
+          "page": 1,
+          "x": 72,
+          "y": 500,
+          "width": 200,
+          "height": 40,
+          "field_name": "ClientSignature"
+        },
+        {
+          "kind": "date",
+          "page": 1,
+          "x": 180,
+          "y": 580,
+          "width": 140,
+          "height": 22
+        }
+      ],
+      "unfilledBlocks": []
+    },
+    "rasters": [
+      "default-date-fecha-1.png"
+    ]
+  },
+  "date-inline-date": {
+    "detection": {
+      "placements": [
+        {
+          "kind": "signature",
+          "page": 1,
+          "x": 72,
+          "y": 500,
+          "width": 200,
+          "height": 40,
+          "field_name": "ClientSignature"
+        },
+        {
+          "kind": "date",
+          "page": 1,
+          "x": 120,
+          "y": 580,
+          "width": 140,
+          "height": 22
+        }
+      ],
+      "unfilledBlocks": []
+    },
+    "rasters": [
+      "default-date-inline-date-1.png"
+    ]
+  },
+  "date-inline-dated": {
+    "detection": {
+      "placements": [
+        {
+          "kind": "signature",
+          "page": 1,
+          "x": 72,
+          "y": 500,
+          "width": 200,
+          "height": 40,
+          "field_name": "ClientSignature"
+        },
+        {
+          "kind": "date",
+          "page": 1,
+          "x": 120,
+          "y": 580,
+          "width": 140,
+          "height": 22
+        }
+      ],
+      "unfilledBlocks": []
+    },
+    "rasters": [
+      "default-date-inline-dated-1.png"
+    ]
+  },
+  "date-inline-datum": {
+    "detection": {
+      "placements": [
+        {
+          "kind": "signature",
+          "page": 1,
+          "x": 72,
+          "y": 500,
+          "width": 200,
+          "height": 40,
+          "field_name": "ClientSignature"
+        },
+        {
+          "kind": "date",
+          "page": 1,
+          "x": 120,
+          "y": 580,
+          "width": 140,
+          "height": 22
+        }
+      ],
+      "unfilledBlocks": []
+    },
+    "rasters": [
+      "default-date-inline-datum-1.png"
+    ]
+  },
+  "date-inline-fecha": {
+    "detection": {
+      "placements": [
+        {
+          "kind": "signature",
+          "page": 1,
+          "x": 72,
+          "y": 500,
+          "width": 200,
+          "height": 40,
+          "field_name": "ClientSignature"
+        },
+        {
+          "kind": "date",
+          "page": 1,
+          "x": 120,
+          "y": 580,
+          "width": 140,
+          "height": 22
+        }
+      ],
+      "unfilledBlocks": []
+    },
+    "rasters": [
+      "default-date-inline-fecha-1.png"
+    ]
+  },
+  "english-contract": {
+    "detection": {
+      "placements": [
+        {
+          "kind": "signature",
+          "page": 1,
+          "x": 72,
+          "y": 594,
+          "width": 200,
+          "height": 48
+        },
+        {
+          "kind": "date",
+          "page": 1,
+          "x": 340,
+          "y": 620,
+          "width": 130,
+          "height": 22
+        }
+      ],
+      "unfilledBlocks": []
+    },
+    "rasters": [
+      "default-english-contract-1.png"
+    ]
+  },
+  "form-fields": {
+    "detection": {
+      "placements": [
+        {
+          "kind": "signature",
+          "page": 1,
+          "x": 72,
+          "y": 600,
+          "width": 200,
+          "height": 40,
+          "field_name": "ClientSignature"
+        },
+        {
+          "kind": "date",
+          "page": 1,
+          "x": 350,
+          "y": 610,
+          "width": 120,
+          "height": 20,
+          "field_name": "SignDate"
+        }
+      ],
+      "unfilledBlocks": []
+    },
+    "rasters": [
+      "default-form-fields-1.png"
+    ]
+  },
+  "hebrew-rtl": {
+    "detection": {
+      "placements": [
+        {
+          "kind": "signature",
+          "page": 1,
+          "x": 100,
+          "y": 254,
+          "width": 208,
+          "height": 48
+        },
+        {
+          "kind": "date",
+          "page": 1,
+          "x": 100,
+          "y": 360,
+          "width": 200,
+          "height": 22
+        }
+      ],
+      "unfilledBlocks": []
+    },
+    "rasters": [
+      "default-hebrew-rtl-1.png"
+    ]
+  },
+  "id-protection": {
+    "detection": {
+      "placements": [
+        {
+          "kind": "signature",
+          "page": 1,
+          "x": 367,
+          "y": 428,
+          "width": 220,
+          "height": 48
+        },
+        {
+          "kind": "date",
+          "page": 1,
+          "x": 467,
+          "y": 454,
+          "width": 120,
+          "height": 22
+        }
+      ],
+      "unfilledBlocks": []
+    },
+    "rasters": [
+      "default-id-protection-1.png"
+    ]
+  },
+  "initials": {
+    "detection": {
+      "placements": [
+        {
+          "kind": "initials",
+          "page": 1,
+          "x": 130,
+          "y": 566,
+          "width": 90,
+          "height": 36
+        }
+      ],
+      "unfilledBlocks": []
+    },
+    "rasters": [
+      "default-initials-1.png"
+    ]
+  },
+  "multi-page": {
+    "detection": {
+      "placements": [
+        {
+          "kind": "signature",
+          "page": 1,
+          "x": 72,
+          "y": 594,
+          "width": 200,
+          "height": 48
+        },
+        {
+          "kind": "signature",
+          "page": 2,
+          "x": 72,
+          "y": 594,
+          "width": 200,
+          "height": 48
+        },
+        {
+          "kind": "date",
+          "page": 1,
+          "x": 340,
+          "y": 620,
+          "width": 130,
+          "height": 22
+        },
+        {
+          "kind": "date",
+          "page": 2,
+          "x": 340,
+          "y": 620,
+          "width": 130,
+          "height": 22
+        }
+      ],
+      "unfilledBlocks": []
+    },
+    "rasters": [
+      "default-multi-page-1.png",
+      "default-multi-page-2.png"
+    ]
+  },
+  "scanned-like": {
+    "detection": {
+      "placements": [
+        {
+          "kind": "signature",
+          "page": 2,
+          "x": 72,
+          "y": 463,
+          "width": 220,
+          "height": 56
+        },
+        {
+          "kind": "date",
+          "page": 2,
+          "x": 316,
+          "y": 497,
+          "width": 120,
+          "height": 22
+        }
+      ],
+      "unfilledBlocks": []
+    },
+    "rasters": [
+      "default-scanned-like-1.png",
+      "default-scanned-like-2.png"
+    ]
+  },
+  "two-column": {
+    "detection": {
+      "placements": [],
+      "requiresSignerRole": true,
+      "note": "Signer party is ambiguous. Pass signer_role matching a party heading.",
+      "unfilledBlocks": [
+        "Party A",
+        "Party B"
+      ]
+    },
+    "rasters": [
+      "default-two-column-1.png"
+    ]
+  },
+  "hello": {
+    "detection": {
+      "placements": [
+        {
+          "kind": "signature",
+          "page": 1,
+          "x": 72,
+          "y": 436,
+          "width": 220,
+          "height": 56
+        },
+        {
+          "kind": "date",
+          "page": 1,
+          "x": 316,
+          "y": 470,
+          "width": 120,
+          "height": 22
+        }
+      ],
+      "unfilledBlocks": []
+    },
+    "rasters": [
+      "default-hello-1.png"
+    ]
+  }
+}

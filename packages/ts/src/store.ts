@@ -1,13 +1,21 @@
 /**
  * Local pending-request store (filesystem).
  */
-import { mkdirSync, readFileSync, writeFileSync, existsSync, chmodSync } from "node:fs";
+import {
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+  existsSync,
+  chmodSync,
+} from "node:fs";
 import { join } from "node:path";
 import { homedir } from "node:os";
+import { configDir, privateWrite } from "./settings.js";
 import { envGet } from "./env.js";
 import { SignError } from "./errors.js";
 
 export type RequestState = {
+  [key: string]: any;
   request_id: string;
   status: string;
   delivery: string;
@@ -43,6 +51,7 @@ export type RequestState = {
   used_proof?: string;
   signed_pdf_base64?: string;
   placement_info?: Record<string, unknown>;
+  /** Optional original PDF bytes for legacy request readers. */
   pdf_base64?: string;
 };
 
@@ -56,13 +65,14 @@ function dataRoot(): string {
 }
 
 export function stateRoot(): string {
-  const p = join(dataRoot(), "file-requests");
+  const p = join(configDir(), "file-requests");
   mkdirSync(p, { recursive: true, mode: 0o700 });
   return p;
 }
 
 function dir(rid: string): string {
-  if (!/^req_[0-9a-f]{16}$/.test(rid || "")) throw new SignError("unknown request_id", 404);
+  if (!/^req_[0-9a-f]{16}$/.test(rid || ""))
+    throw new SignError("unknown request_id", 404);
   return join(stateRoot(), rid);
 }
 
@@ -76,7 +86,11 @@ export function exists(rid: string): boolean {
 
 export function load(rid: string): RequestState {
   const f = join(dir(rid), "state.json");
-  if (!existsSync(f)) throw new SignError("unknown request_id (no request with this id on this computer)", 404);
+  if (!existsSync(f))
+    throw new SignError(
+      "unknown request_id (no request with this id on this computer)",
+      404,
+    );
   return JSON.parse(readFileSync(f, "utf8")) as RequestState;
 }
 
@@ -84,18 +98,11 @@ export function store(d: RequestState): void {
   const dpath = dir(d.request_id);
   mkdirSync(dpath, { recursive: true, mode: 0o700 });
   const f = join(dpath, "state.json");
-  const tmp = f + ".tmp";
-  writeFileSync(tmp, JSON.stringify(d, null, 2), { mode: 0o600 });
-  try {
-    chmodSync(tmp, 0o600);
-  } catch {
-    /* ignore */
-  }
-  writeFileSync(f, readFileSync(tmp));
+  privateWrite(f, JSON.stringify(d, null, 2));
 }
 
 export function writeOriginal(rid: string, pdf: Buffer): void {
-  writeFileSync(join(dir(rid), "original.pdf"), pdf);
+  privateWrite(join(dir(rid), "original.pdf"), pdf);
 }
 
 export function readOriginal(rid: string): Buffer {
@@ -104,7 +111,9 @@ export function readOriginal(rid: string): Buffer {
 
 export function friendlyName(documentName: string): string {
   let stem = documentName.replace(/\.pdf$/i, "");
-  stem = stem.replace(/[_\s]+/g, " ").replace(/^[.\s-]+|[.\s-]+$/g, "") || "Document";
+  stem =
+    stem.replace(/[_\s]+/g, " ").replace(/^[.\s-]+|[.\s-]+$/g, "") ||
+    "Document";
   stem = stem.replace(/[\\/:*?"<>|]+/g, " ");
   return (stem[0].toUpperCase() + stem.slice(1)).slice(0, 80);
 }

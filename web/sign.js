@@ -1,3 +1,105 @@
+
+// Version 1 appearance is authenticated with the submission. PNG pixels are authoritative.
+const INK_PALETTE = {black:'#111111',blue:'#153E75',navy:'#0B1A4A',green:'#14532D',burgundy:'#7A1F2B'};
+let inkColor = 'black';
+const PEN_THICKNESS = {thin:0.55,medium:1,bold:1.6};
+const INK_PREFERENCES_KEY = 'gotoquill:signer-ink';
+let penThickness = 'medium';
+function penScale(){ return PEN_THICKNESS[penThickness]; }
+function loadInkPreferences(){
+ try {
+  const prefs=JSON.parse(globalThis.localStorage?.getItem(INK_PREFERENCES_KEY) || 'null');
+  if(!prefs || typeof prefs!=='object' || Array.isArray(prefs))return;
+  if(typeof prefs.ink_color==='string' && Object.hasOwn(INK_PALETTE,prefs.ink_color))inkColor=prefs.ink_color;
+  if(typeof prefs.pen_thickness==='string' && Object.hasOwn(PEN_THICKNESS,prefs.pen_thickness))penThickness=prefs.pen_thickness;
+ }catch{} // Storage can be unavailable in private or sandboxed signing pages.
+}
+function saveInkPreferences(){
+ try { globalThis.localStorage?.setItem(INK_PREFERENCES_KEY,JSON.stringify({ink_color:inkColor,pen_thickness:penThickness})); }catch{}
+}
+loadInkPreferences();
+let redrawSignatureInk=()=>{};
+function setupInkControls(){
+ document.getElementById('inkColor').value=inkColor;
+ document.getElementById('penThickness').value=penThickness;
+ document.documentElement.style.setProperty('--signature-ink',inkHex());
+ document.getElementById('penThickness').onchange=e=>{
+  if(!Object.hasOwn(PEN_THICKNESS,e.target.value))return;
+  penThickness=e.target.value;saveInkPreferences();redrawSignatureInk();
+ };
+}
+function inkHex(){ return INK_PALETTE[inkColor]; }
+function inkRgb(){ return inkHex().slice(1).match(/../g).map(v=>parseInt(v,16)); }
+function inkAppearance(){ return {version:1,ink_color:inkColor,pen_thickness:penThickness}; }
+function recolorInkCanvas(canvas, oldHex){
+ if(!canvas || !canvas.width || !canvas.height)return;
+ const c=canvas.getContext('2d'), im=c.getImageData(0,0,canvas.width,canvas.height), a=im.data;
+ const old=oldHex.slice(1).match(/../g).map(v=>parseInt(v,16)), next=inkRgb();
+ for(let i=0;i<a.length;i+=4){
+  if(!a[i+3])continue;
+  // White-backed pads retain antialiasing; transparent pads retain alpha.
+  if(a[i+3]===255){const coverage=Math.max(...old.map((v,j)=>(255-a[i+j])/(255-v)));
+   for(let j=0;j<3;j++)a[i+j]=Math.round(255-(255-next[j])*Math.min(1,coverage));
+  }else for(let j=0;j<3;j++)a[i+j]=next[j];
+ }
+ c.putImageData(im,0,0);c.strokeStyle=inkHex();
+}
+
+let independentInitialsStrokes=[], initialsActive=null;
+function initialsNeeded(boxes){
+ const section=document.getElementById('independentInitials');if(section)section.hidden=!(boxes||[]).some(b=>b.kind==='initials');
+ const text=document.getElementById('initialsText'), name=document.getElementById('name');
+ if(text && name && !text.value){text.value=name.value.trim().split(/\s+/).filter(Boolean).map(p=>p[0].toUpperCase()+'.').join('');document.getElementById('initialsPreview').textContent=text.value;}
+}
+function initialsReadyForSubmit(){
+ const section=document.getElementById('independentInitials');
+ return !section || section.hidden || (document.getElementById('initialsMethod').value==='draw' ? independentInitialsStrokes.length>0 : !!document.getElementById('initialsText').value.trim());
+}
+function initialImage(){
+ const section=document.getElementById('independentInitials');if(!section || section.hidden)return undefined;
+ if(document.getElementById('initialsMethod').value==='draw')return independentInitialsStrokes.length ? cropInitials(document.getElementById('independentInitPad')) : undefined;
+ const text=document.getElementById('initialsText').value.trim();if(!text)return undefined;
+ const canvas=document.createElement('canvas');canvas.width=600;canvas.height=180;const c=canvas.getContext('2d');
+ c.fillStyle=inkHex();let size=100;do{c.font='italic '+size+'px Georgia,serif';size-=4;}while(c.measureText(text).width>560 && size>20);
+ c.textBaseline='middle';c.fillText(text,20,90);return cropInitials(canvas);
+}
+function cropInitials(canvas){
+ const pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+ let x0=canvas.width,y0=canvas.height,x1=-1,y1=-1;
+ for(let y=0;y<canvas.height;y++)for(let x=0;x<canvas.width;x++)if(pixels[(y*canvas.width+x)*4+3]>8){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}
+ if(x1<0)return undefined;
+ x0=Math.max(0,x0-4);y0=Math.max(0,y0-4);x1=Math.min(canvas.width-1,x1+4);y1=Math.min(canvas.height-1,y1+4);
+ const out=document.createElement('canvas');out.width=x1-x0+1;out.height=y1-y0+1;
+ out.getContext('2d').drawImage(canvas,x0,y0,out.width,out.height,0,0,out.width,out.height);return out.toDataURL('image/png');
+}
+function redrawInitials(){
+ const canvas=document.getElementById('independentInitPad');if(!canvas)return;const c=canvas.getContext('2d');
+ c.clearRect(0,0,canvas.width,canvas.height);c.strokeStyle=inkHex();c.lineWidth=4*penScale();c.lineCap='round';c.lineJoin='round';
+ for(const stroke of independentInitialsStrokes){c.beginPath();stroke.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));if(stroke.length===1)c.lineTo(stroke[0][0]+.1,stroke[0][1]);c.stroke();}
+}
+function setupIndependentInitials(){
+ const canvas=document.getElementById('independentInitPad');if(!canvas)return;
+ const point=e=>{const r=canvas.getBoundingClientRect();return [(e.clientX-r.left)*canvas.width/r.width,(e.clientY-r.top)*canvas.height/r.height];};
+ canvas.onpointerdown=e=>{if(initialsActive!==null || (e.pointerType==='mouse'&&e.button!==0))return;e.preventDefault();initialsActive=e.pointerId;canvas.setPointerCapture(e.pointerId);independentInitialsStrokes.push([point(e)]);redrawInitials();};
+ canvas.onpointermove=e=>{if(e.pointerId!==initialsActive)return;e.preventDefault();independentInitialsStrokes.at(-1).push(point(e));redrawInitials();};
+ canvas.onpointerup=canvas.onpointercancel=()=>{initialsActive=null;upd();};
+ document.getElementById('clearInitials').onclick=()=>{independentInitialsStrokes=[];redrawInitials();upd();};
+ document.getElementById('initialsText').oninput=e=>{e.target.dataset.touched='1';document.getElementById('initialsPreview').textContent=e.target.value;upd();};
+ document.getElementById('initialsMethod').onchange=e=>{const draw=e.target.value==='draw';document.getElementById('initialsDrawing').hidden=!draw;document.getElementById('initialsText').hidden=draw;document.getElementById('initialsPreview').hidden=draw;upd();};
+}
+setupIndependentInitials();
+for(const id of ['typed','name'])document.getElementById(id)?.addEventListener('input',e=>{
+ const text=document.getElementById('initialsText');if(!text || text.dataset.touched)return;
+ text.value=e.target.value.trim().split(/\s+/).filter(Boolean).map(p=>p[0].toUpperCase()+'.').join('');
+ document.getElementById('initialsPreview').textContent=text.value;
+});
+setupInkControls();
+document.getElementById('inkColor').onchange=e=>{
+ if(!Object.hasOwn(INK_PALETTE,e.target.value))return;
+ inkColor=e.target.value;saveInkPreferences();
+ document.documentElement.style.setProperty('--signature-ink',inkHex());
+ redrawSignatureInk();
+};
 /* gotoquill sealed-link signing page. No build step, no external scripts. */
 /* ---- vendored @noble/ciphers 2.0.1 AES-GCM (only `gcm`), https://github.com/paulmillr/noble-ciphers
    Bundled with esbuild (--bundle --minify --format=iife), see web/vendor/README.md. Fallback when crypto.subtle is missing.
@@ -112,37 +214,13 @@ var SB_BOXES = null;  // set by pages whose data is not in D
 const SB_DAY = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 function sbLocale(){ try { return (navigator.languages&&navigator.languages[0])||navigator.language||''; } catch (_) { return ''; } }
 function sbDefFmt(locale){ const l = String(locale || '').toLowerCase().replace(/_/g, '-');
-  if (!l) return '%d %b %Y';
-  if (l === 'en-us' || l === 'en-ph' || l === 'en' || l.startsWith('en-us')) return '%m/%d/%Y';
-  if (SB_ISO.some(x => l === x || l.startsWith(x + '-'))) return '%Y-%m-%d';
-  if (['de','ru','pl','fi','cs','tr','uk','nb','da'].some(x => l.startsWith(x))) return '%d.%m.%Y';
-  return '%d/%m/%Y'; }
-function sbStrf(fmt, locale){ if (!fmt || fmt === 'auto' || fmt === 'locale') return sbDefFmt(locale);
-  fmt = String(fmt); if (fmt.indexOf('%') >= 0) return fmt;
-  let out = '', i = 0;
-  while (i < fmt.length) { const t = SB_TOK.find(([k]) => fmt.startsWith(k, i));
-    if (t) { out += t[1]; i += t[0].length; } else { out += fmt[i]; i += 1; } }
-  return out; }
-function sbDate(d, strf, zoneName){
-  const pad=(n,w=2,ch='0')=>String(n).padStart(w,ch), year=d.getFullYear(), month=d.getMonth(), day=d.getDay();
-  const midnight=Date.UTC(year,month,d.getDate()), jan1=Date.UTC(year,0,1), doy=Math.round((midnight-jan1)/86400000)+1;
-  const thu=new Date(midnight);thu.setUTCDate(thu.getUTCDate()+3-(day+6)%7);
-  const isoYear=thu.getUTCFullYear(), isoWeek=1+Math.round((thu-Date.UTC(isoYear,0,4)+(new Date(Date.UTC(isoYear,0,4)).getUTCDay()+6)%7*86400000)/604800000);
-  const off=-d.getTimezoneOffset(), z=(off>=0?'+':'-')+pad(Math.floor(Math.abs(off)/60))+pad(Math.abs(off)%60);
-  if(!zoneName){try{zoneName=new Intl.DateTimeFormat('en-US',{timeZoneName:'short'}).formatToParts(d).find(x=>x.type==='timeZoneName').value;}catch(_){zoneName='UTC';}}
-  const values={Y:pad(year,4),y:pad(year%100),C:pad(Math.floor(year/100)),m:pad(month+1),d:pad(d.getDate()),e:pad(d.getDate(),2,' '),
-    H:pad(d.getHours()),I:pad(d.getHours()%12||12),M:pad(d.getMinutes()),S:pad(d.getSeconds()),f:pad(d.getMilliseconds()*1000,6),p:d.getHours()<12?'AM':'PM',
-    b:SB_MON[month].slice(0,3),h:SB_MON[month].slice(0,3),B:SB_MON[month],a:SB_DAY[day].slice(0,3),A:SB_DAY[day],
-    w:String(day),u:String((day+6)%7+1),j:pad(doy,3),U:pad(Math.floor((doy+6-day)/7)),W:pad(Math.floor((doy+6-(day+6)%7)/7)),
-    G:pad(isoYear,4),g:pad(isoYear%100),V:pad(isoWeek),z,Z:zoneName,n:'\n',t:'\t','%':'%'};
-  const composite={c:'%a %b %e %H:%M:%S %Y',x:'%m/%d/%y',X:'%H:%M:%S',D:'%m/%d/%y',F:'%Y-%m-%d',R:'%H:%M',T:'%H:%M:%S',r:'%I:%M:%S %p'};
-  return strf.replace(/%([-_0]?)([a-zA-Z%])/g,(m,flag,c)=>{
-    let value=composite[c]?sbDate(d,composite[c],zoneName):values[c]; if(value===undefined)return m;
-    if(flag==='-')value=value.replace(/^0+(?=\d)/,'');
-    if(flag==='_')value=value.replace(/^0+/g,x=>' '.repeat(x.length));
-    return value;
-  });
-}
+  return l === 'en-us' ? '%m/%d/%Y' : '%d/%m/%Y'; }
+function sbStrf(fmt, locale){ const formats = {'DD/MM/YYYY':'%d/%m/%Y','MM/DD/YYYY':'%m/%d/%Y','YYYY-MM-DD':'%Y-%m-%d'};
+  return Object.values(formats).includes(fmt) ? fmt : formats[fmt] || sbDefFmt(locale); }
+function sbDate(d, strf){ const p = (n, w) => String(n).padStart(w || 2, '0');
+  return strf.replace(/%(.)/g, (m, c) => ({Y: p(d.getFullYear(), 4), y: p(d.getFullYear() % 100), m: p(d.getMonth() + 1), d: p(d.getDate()),
+    H: p(d.getHours()), M: p(d.getMinutes()), S: p(d.getSeconds()), b: SB_MON[d.getMonth()].slice(0, 3), B: SB_MON[d.getMonth()],
+    a: SB_DAY[d.getDay()].slice(0, 3), A: SB_DAY[d.getDay()], '%': '%'})[c] ?? m); }
 function sbFmt(){ let f = null; try { const b = (typeof D !== 'undefined' && D && D.boxes) || SB_BOXES || [];
     const s = b.find(x => x.kind !== 'date' && x.date_format); if (s) f = s.date_format; } catch (_) {}
   return sbStrf(f, sbLocale()); }
@@ -230,17 +308,17 @@ function heroSigSrc(){ const sel = document.querySelector('.saved.sel img'); if 
       c.width = Math.min(W, x1 + m) - x0; c.height = Math.min(H, y1 + m) - y0; c.getContext('2d').drawImage(pad, x0, y0, c.width, c.height, 0, 0, c.width, c.height); return c.toDataURL(); }
     catch (_) { return pad.toDataURL(); } }
   const ty = heroId('typed'), v = ty ? ty.value.trim() : ''; if (!v) return '';
-  const c = document.createElement('canvas'); c.width = 900; c.height = 260; const x = c.getContext('2d'); let fs = 150; x.fillStyle = '#0b1a4a';
+  const c = document.createElement('canvas'); c.width = 900; c.height = 260; const x = c.getContext('2d'); let fs = 150; x.fillStyle = inkHex();
   do { x.font = fs + 'px "Segoe Script","Brush Script MT","Snell Roundhand",cursive'; fs -= 6; } while (x.measureText(v).width > 860 && fs > 30);
   x.textBaseline = 'middle'; x.textAlign = 'center'; x.fillText(v, 450, 130); return c.toDataURL(); }
 function heroPlace(box, src){ box.classList.add('done');
   if (src) { const im = heroEl('img', 'heroSig'); im.src = src; im.alt = ''; box.appendChild(im); }
   const tk = heroEl('span', 'heroTick', '\u2713'); tk.setAttribute('aria-hidden', 'true'); box.appendChild(tk); HERO.done++; heroProg(); }
 const heroWait = ms => new Promise(r => setTimeout(r, HERO.reduce ? 0 : ms));
-async function heroFly(){ const src = heroSigSrc(), spots = Array.from(document.querySelectorAll('#pages button.box'));
+async function heroFly(){ const signatureSrc = heroSigSrc(), initialsSrc = initialImage(), spots = Array.from(document.querySelectorAll('#pages button.box'));
   const dp = heroId('drawPanel'), fromEl = dp && !dp.classList.contains('hidden') ? heroId('pad') : heroId('signCard'), from = fromEl.getBoundingClientRect();
   heroClose(); await heroWait(320);
-  for (const box of spots) { let to = box.getBoundingClientRect();
+  for (const box of spots) { const src = box.dataset.kind === 'initials' ? initialsSrc : signatureSrc; let to = box.getBoundingClientRect();
     if (to.top < 70 || to.bottom > window.innerHeight - 100) { box.scrollIntoView({block: 'center', behavior: HERO.reduce ? 'auto' : 'smooth'}); await heroWait(380); to = box.getBoundingClientRect(); }
     if (!HERO.reduce && src && from.width) { const f = heroEl('img', 'heroFly'); f.src = src; f.alt = '';
       f.style.left = from.left + 'px'; f.style.top = from.top + 'px'; f.style.width = from.width + 'px'; f.style.height = from.height + 'px';
@@ -298,11 +376,12 @@ const pad = $('pad'), ctx = pad.getContext('2d'); let pts = [], strokes = [], ac
 function sizePad(){ const r = pad.getBoundingClientRect(); if (!r.width || !r.height) return; const d = Math.min(window.devicePixelRatio || 1, 3);
   const w = Math.round(r.width * d), h = Math.round(r.height * d); if (w === pad.width && h === pad.height && d === lastD) return;
   lastD = d; pad.width = w; pad.height = h; ctx.setTransform(d,0,0,d,0,0); redraw(); }
-function redraw(){ CAPTURED_SIG = null; const r = pad.getBoundingClientRect(), W = r.width, Hh = r.height; ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,pad.width,pad.height); ctx.restore();
+function redraw(){ CAPTURED_SIG = null; const r = pad.getBoundingClientRect(), W = r.width || pad.width/(lastD || 1), Hh = r.height || pad.height/(lastD || 1); ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,pad.width,pad.height); ctx.restore();
   $('padPh').classList.toggle('hidden', strokes.length > 0);
-  ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0b1a4a';
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = inkHex();
   for (const s of strokes) for (let i = 0; i < s.length; i++) { const a = s[Math.max(0,i-1)], p = s[i];
-    ctx.beginPath(); ctx.lineWidth = 1.2 + 2.3*p.p; ctx.moveTo(a.x*W, a.y*Hh); ctx.lineTo(p.x*W + (i?0:0.1), p.y*Hh); ctx.stroke(); } }
+    ctx.beginPath(); ctx.lineWidth = (1.2 + 2.3*p.p)*penScale(); ctx.moveTo(a.x*W, a.y*Hh); ctx.lineTo(p.x*W + (i?0:0.1), p.y*Hh); ctx.stroke(); } }
+redrawSignatureInk=()=>{redraw();redrawInitials();if(typeof CAPTURED_SIG!=='undefined')CAPTURED_SIG=null;};
 function pos(e){ const r = pad.getBoundingClientRect(); const p = e.pointerType === 'pen' && e.pressure > 0 ? e.pressure : 0.5;
   return {x: Math.min(1, Math.max(0, (e.clientX-r.left)/r.width)), y: Math.min(1, Math.max(0, (e.clientY-r.top)/r.height)), p}; }
 pad.addEventListener('pointerdown', e => { if (activeId !== null || (e.pointerType === 'mouse' && e.button !== 0)) return;
@@ -328,7 +407,7 @@ var SPOTS = 0;  // signature spots (not date fields); >1 needs the extra "apply 
 function goToPad(){ if (heroOpen()) return; const t = mode === 'draw' ? pad : $('typed'); const card = $('signCard');
   try { card.scrollIntoView({behavior: 'smooth', block: 'center'}); } catch (_) { card.scrollIntoView(); }
   setTimeout(() => { try { t.focus({preventScroll: true}); } catch (_) { t.focus(); } }, 350); }
-function has(){ return mode==='draw' ? drawn : $('typed').value.trim().length > 0; }
+function has(){ if(!initialsReadyForSubmit())return false; return mode==='draw' ? drawn : $('typed').value.trim().length > 0; }
 function upd(){ sbText(); $('submit').disabled = !(has() && $('consent').checked && (SPOTS < 2 || $('applyAll').checked)); }
 
 // signature-capture:start (shared across all three signing pages)
@@ -367,9 +446,18 @@ async function capturedSignature(){
   if (!await validSignature(png)) { signatureRetry(); return null; }
   return png;
 }
+function trimCanvas(source){
+  const w=source.width,h=source.height,a=source.getContext('2d').getImageData(0,0,w,h).data;
+  let left=w,top=h,right=-1,bottom=-1;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(a[(y*w+x)*4+3]){
+    left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y); }
+  if(right<left)return source;
+  const c=document.createElement('canvas');c.width=right-left+1;c.height=bottom-top+1;
+  c.getContext('2d').drawImage(source,left,top,c.width,c.height,0,0,c.width,c.height);return c;
+}
 function sigPng(){ let src, sw, sh, sx = 0, sy = 0;
   if (mode === 'type') { const c = document.createElement('canvas'); c.width = 900; c.height = 300; const x = c.getContext('2d');
-    const t = $('typed').value.trim(); let fs = 150; x.fillStyle = '#0b1a4a';
+    const t = $('typed').value.trim(); let fs = 150; x.fillStyle = inkHex();
     do { x.font = fs + 'px "Segoe Script","Brush Script MT","Snell Roundhand",cursive'; fs -= 6; } while (x.measureText(t).width > 860 && fs > 30);
     x.textBaseline = 'middle'; x.fillText(t, 20, 150); src = c; sw = 900; sh = 300; }
   else { const all = strokes.flat();
@@ -394,9 +482,9 @@ function sigPng(){ let src, sw, sh, sx = 0, sy = 0;
   if (!canvasHasInk(c)) return 'data:,';
   // one ink colour + 4 alpha levels: looks the same, compresses ~5x better (shorter reply code)
   try { const im = cx.getImageData(0, 0, c.width, c.height), a = im.data;
-    for (let i = 0; i < a.length; i += 4) { a[i] = 11; a[i+1] = 26; a[i+2] = 74; a[i+3] = Math.round(a[i+3] / 85) * 85; }
+    const rgb = inkRgb(); for (let i = 0; i < a.length; i += 4) { a[i] = rgb[0]; a[i+1] = rgb[1]; a[i+2] = rgb[2]; a[i+3] = Math.round(a[i+3] / 85) * 85; }
     cx.putImageData(im, 0, 0); } catch (_) {}
-  const out = c.toDataURL('image/png');
+  const out = trimCanvas(c).toDataURL('image/png');
   return emptyDataUrl(out) ? 'data:,' : out; }
 
 
@@ -408,7 +496,7 @@ const EMB = typeof window.GOTOQUILL_SEALED === 'string' ? window.GOTOQUILL_SEALE
   : (typeof window.AGENT_SIGN_SEALED === 'string' ? window.AGENT_SIGN_SEALED : '');
 const F = new URLSearchParams(EMB || location.hash.slice(1));
 const RELAY = (F.get('r') || 'https://ntfy.sh').replace(/\/+$/, ''), QT = F.get('q'), AT = F.get('a'), KEY = F.get('k');
-const _rtRaw = (F.get('rt') || ((RELAY.indexOf('gotoquill-relay') >= 0 || RELAY.indexOf('gotoquill-cloud') >= 0 || RELAY.indexOf('agent-sign-relay') >= 0 || RELAY.indexOf('agentsign-relay') >= 0 || /workers\.dev/i.test(RELAY) || /\/v1(\/|$)/.test(RELAY)) ? 'gotoquill' : 'ntfy'));
+const _rtRaw = (F.get('rt') || ((RELAY.indexOf('gotoquill-relay') >= 0 || RELAY.indexOf('agent-sign-relay') >= 0 || RELAY.indexOf('agentsign-relay') >= 0 || /\/v1(\/|$)/.test(RELAY)) ? 'gotoquill' : 'ntfy'));
 const RT = (_rtRaw === 'agentsign' || _rtRaw === 'agent-sign') ? 'gotoquill' : _rtRaw;
 const TOPIC_RE = /^[A-Za-z0-9_-]{20,64}$/;
 const boxUrl = (t) => RELAY + '/v1/box/' + t;
@@ -430,41 +518,6 @@ class NetErr extends Error {}
 const isNet = e => e instanceof NetErr || (e && e.name === 'TypeError');
 async function fetchRetry(url, opt, n){ let last; for (let i = 0; i < (n || 3); i++) { let r; try { r = await fetch(url, opt); } catch (e) { last = new NetErr(String(e)); r = null; }
     if (r) { if (r.ok) return r; last = new Error('HTTP ' + r.status); if (r.status < 500 && r.status !== 429) break; } await new Promise(z => setTimeout(z, 600 * (i + 1))); } throw last; }
-// Render locally from sealed bytes first. The preview capability is only a fallback
-// for Cloud documents exceeding the relay box limit; never send fragment keys.
-async function renderDocumentPages(payload){
-  const token = F.get('pv');
-  // OSS/offline requests already carry real raster previews and need no PDF.js assets.
-  if (!payload.render_pdf && !token) return null;
-  let bytes = payload.pdf_base64 ? b64ToBytes(payload.pdf_base64) : null;
-  if (!bytes && RT === 'gotoquill' && token && /^pv_[A-Za-z0-9_-]+$/.test(token)) {
-    const response = await fetchRetry(RELAY + '/v1/preview/' + encodeURIComponent(token),
-      {cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer'});
-    bytes = new Uint8Array(await response.arrayBuffer());
-  }
-  if (!bytes) return null; // Legacy sealed links already contain rendered PNGs.
-  if (D.original_sha256 && hex(sha256(bytes)) !== D.original_sha256)
-    throw new Error('Document preview does not match this signing request.');
-  const pdfjs = await import('./vendor/pdf.min.mjs');
-  const parser = await import('./vendor/pdf.worker.min.mjs');
-  // CSP blocks workers: install the same main-thread handler used by the widget.
-  globalThis.pdfjsWorker = {WorkerMessageHandler: parser.WorkerMessageHandler};
-  const task = pdfjs.getDocument({data: bytes, useSystemFonts: true, isEvalSupported: false});
-  try {
-    const pdf = await task.promise, pages = [];
-    for (let n = 1; n <= pdf.numPages; n++) {
-      const page = await pdf.getPage(n), natural = page.getViewport({scale: 1});
-      const viewport = page.getViewport({scale: Math.min(2, 1600 / Math.max(natural.width, natural.height))});
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
-      await page.render({canvasContext: canvas.getContext('2d'), viewport}).promise;
-      pages.push(canvas.toDataURL('image/png'));
-      canvas.width = canvas.height = 0;
-      page.cleanup();
-    }
-    return pages;
-  } finally { await task.destroy(); }
-}
 async function load(){
   if (!QT || !AT || !KEY || !TOPIC_RE.test(QT) || !TOPIC_RE.test(AT)) return closed('This link is incomplete', 'Open the full link your assistant sent (it is long; copy all of it).');
   if (!window.crypto || !crypto.getRandomValues) return closed('Open this in your browser', OPEN_IN_BROWSER);
@@ -503,12 +556,6 @@ async function load(){
       if (rl.split('\n').some(l => l.indexOf('"event":"message"') >= 0)) return closed('Already answered', 'This request was already signed or declined. You can close this page.');
     }
   } catch (_) {}
-  try {
-    const rendered = await renderDocumentPages(P);
-    if (rendered) PAGES = rendered;
-  } catch (_) {
-    return closed('Cannot preview this document', 'The PDF could not be loaded. Reopen the link or ask your assistant for a new signing request.');
-  }
   $('loading').classList.add('hidden'); $('app').classList.remove('hidden');
   start(); }
 function start(){
@@ -521,15 +568,15 @@ function start(){
   $('consentText').textContent = D.consent_text;
   PAGES.forEach((src, i) => { const wrap = document.createElement('div'); wrap.className = 'pg';
     const im = new Image(); im.alt = 'Page ' + (i + 1) + ' of ' + PAGES.length; im.src = src; wrap.appendChild(im);
-    (D.boxes || []).filter(b => b.page === i + 1).forEach(b => { const x = document.createElement(b.kind === 'date' ? 'div' : 'button'); x.className = b.kind === 'date' ? 'box dateBox' : 'box';
+    (D.boxes || []).filter(b => b.page === i + 1).forEach(b => { const x = document.createElement(b.kind === 'date' ? 'div' : 'button'); x.className = b.kind === 'date' ? 'box dateBox' : 'box'; x.dataset.kind = b.kind || 'signature';
       if (b.kind !== 'date') { x.type = 'button'; x.setAttribute('aria-label', 'Sign here: go to the signature pad'); x.onclick = goToPad; }
       x.style.left = (b.left*100)+'%'; x.style.top = (b.top*100)+'%'; x.style.width = (b.width*100)+'%'; x.style.height = (b.height*100)+'%';
       x.textContent = b.kind === 'date' ? 'Date' : b.kind === 'initials' ? 'Initials' : 'Sign here'; wrap.appendChild(x); });
     $('pages').appendChild(wrap); });
-  SPOTS = (D.boxes || []).filter(b => b.kind !== 'date').length; heroSpots(SPOTS);
+  initialsNeeded(D.boxes); SPOTS = (D.boxes || []).filter(b => b.kind !== 'date').length; heroSpots(SPOTS);
   if (SPOTS > 1) { $('multi').classList.remove('hidden');
-    $('multiNote').textContent = 'This document has ' + SPOTS + ' signature spots. Your one signature will be placed on each of them.';
-    $('applyAllText').textContent = 'I agree this signature will be applied to all ' + SPOTS + ' signature spots in this document'; }
+    $('multiNote').textContent = 'This document has ' + SPOTS + ' signature spots. Your signature and separate initials will be placed in their marked fields.';
+    $('applyAllText').textContent = 'I agree my signature and separate initials will be applied to all ' + SPOTS + ' signature spots in this document'; }
   if (exp < new Date()) closed('This request has expired', 'Ask the assistant for a new signing link.');
   
   
@@ -537,8 +584,12 @@ function start(){
 
 async function finish(resp){ resp.type = 'gotoquill-response'; resp.version = 1; resp.request_id = D.request_id; resp.original_sha256 = D.original_sha256;
   resp.client_timestamp = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'); resp.user_agent = navigator.userAgent;
-  if (resp.decision === 'sign') { const png = b64ToBytes(resp.signature_png.split(',')[1]);
-    resp.proof = hmac(D.key, ['gotoquill/v1', D.request_id, D.original_sha256, hex(sha256(png)), resp.method, resp.typed_name || '', resp.signer_name || '', resp.client_timestamp].join('|')); }
+  if (resp.decision === 'sign') {
+    const canonical = value => Array.isArray(value) ? '['+value.map(canonical).join(',')+']' : value && typeof value==='object' ? '{'+Object.keys(value).sort().filter(k=>value[k]!==undefined).map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}' : JSON.stringify(value) ?? 'null';
+    const hashPng = value => value ? hex(sha256(b64ToBytes(value.split(',').pop()))) : '';
+    resp.proof_version=3;
+    resp.proof=hmac(D.key,canonical(['gotoquill/v3',D.request_id,D.original_sha256,resp.decision,hashPng(resp.signature_png),hashPng(resp.initials_png_base64),resp.method||'',resp.typed_name||'',resp.signer_name||'',resp.client_timestamp||'',resp.consent===true,D.consent_text,[],resp.decline_reason||'',resp.appearance||null,resp.initials_text||'']));
+  }
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const ct = await aesEnc(cryptoKey, iv, aadOf('reply', AT), utf8(JSON.stringify(resp)));
   const body = new Uint8Array(12 + ct.length); body.set(iv); body.set(ct, 12);
@@ -556,7 +607,7 @@ async function finish(resp){ resp.type = 'gotoquill-response'; resp.version = 1;
 $('submit').onclick = async () => { if (!has() || !$('consent').checked || (SPOTS > 1 && !$('applyAll').checked)) return; $('submit').disabled = true;
   const typed = mode === 'type' ? $('typed').value.trim() : '';
   const png = await capturedSignature(); if (!png) return;
-  finish({decision:'sign', signer_timezone: (()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(_){return ''}})(), signer_utc_offset: -new Date().getTimezoneOffset(), signer_locale: (navigator.languages&&navigator.languages[0])||navigator.language||'', signature_png: png, method: mode==='draw' ? 'drawn' : 'typed', typed_name: typed,
+  finish({decision:'sign', appearance:inkAppearance(), initials_png_base64:initialImage(), signer_timezone: (()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(_){return ''}})(), signer_utc_offset: -new Date().getTimezoneOffset(), signer_locale: (navigator.languages&&navigator.languages[0])||navigator.language||'', signature_png: png, method: mode==='draw' ? 'drawn' : 'typed', typed_name: typed,
           signer_name: $('name').value.trim(), consent: true, signed_by_line: sbChecked(), consent_text: D.consent_text})
     .catch(e => { signatureRetry(); $('msg').className = 'err'; $('msg').textContent = isNet(e) ? 'Could not send. Check your connection and tap Sign again. If this is a chat preview, open this file in your browser: tap Download, then open it in Chrome/Safari.' : 'Could not send. Check your connection and tap Sign again. (' + e + ')'; upd(); }); };
 $('decline').onclick = () => { let r = ''; try { r = prompt('Decline this request? Optional reason:', ''); } catch (_) {} if (r === null) return;

@@ -8,4 +8,4 @@ Apache 2.0 is the license for the planned Local code release. It does not grant 
 
 Truthful attribution is allowed, such as "Based on Gotoquill, modified by Dana Cohen." Retain required license and NOTICE attribution. This is consistent with the reasonable and customary attribution allowed by section 6 of Apache 2.0; it does not restrict the code license or any rights supplied by applicable law.
 
-Official Cloud uses [mcp.gotoquill.com](https://mcp.gotoquill.com/mcp) and [gotoquill.com](https://gotoquill.com/). For other brand uses, contact Shay Levi at hello@gotoquill.com.
+Official Cloud uses [gotoquill.com](https://gotoquill.com/). For other brand uses, contact Shay Levi at hello@gotoquill.com.
