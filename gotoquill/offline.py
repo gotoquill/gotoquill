@@ -320,6 +320,12 @@ def apply_signature_response(request_id: str, response_path: str | None = None, 
         if resp.get("consent") is not True or resp.get("consent_text") != d["consent_text"]:
             raise SignError("consent is missing or does not match", 400)
         png = _decode_png(str(resp.get("signature_png") or ""), get_settings().max_signature_bytes)
+        from .appearance import read_appearance, proof_message_v3
+        try:
+            appearance = read_appearance(resp.get("appearance"))
+        except ValueError as e:
+            raise SignError(str(e)) from e
+        initials = _decode_png(str(resp["initials_png_base64"]), get_settings().max_signature_bytes) if resp.get("initials_png_base64") else None
         sig_sha = hashlib.sha256(png).hexdigest()
         method = resp.get("method") if resp.get("method") in ("drawn", "typed") else "drawn"
         typed = str(resp.get("typed_name") or "")[:200]
@@ -332,7 +338,13 @@ def apply_signature_response(request_id: str, response_path: str | None = None, 
         legacy_msg = "|".join(["agent-sign/v1", request_id, d["original_sha256"], sig_sha, method or "", typed or "", name or "", cts or ""])
         good_legacy = hmac.new(key_b, legacy_msg.encode(), hashlib.sha256).hexdigest()
         got = str(resp.get("proof") or "")
-        if not (hmac.compare_digest(good, got) or hmac.compare_digest(good_legacy, got)):
+        if resp.get("proof_version") == 3:
+            msg = proof_message_v3(request_id, d["original_sha256"], sig_sha,
+                                   hashlib.sha256(initials).hexdigest() if initials else "", resp, [], d["consent_text"])
+            valid = hmac.compare_digest(hmac.new(key_b, msg.encode(), hashlib.sha256).hexdigest(), got)
+        else:
+            valid = not any(k in resp for k in ("appearance", "initials_png_base64", "initials_text")) and (hmac.compare_digest(good, got) or hmac.compare_digest(good_legacy, got))
+        if not valid:
             raise SignError("proof check failed: the response was changed or made for another request", 403)
         signed_at = now
         try:
@@ -352,8 +364,10 @@ def apply_signature_response(request_id: str, response_path: str | None = None, 
         if browser_hash is not None and not re.fullmatch(r"[0-9a-f]{64}", str(browser_hash)):
             raise SignError("invalid browser PDF hash")
         signed_by = resp.get("signed_by_line") is True
+        # In-flight v1 replies keep their historical initials image. New v3 replies use independent initials.
         out_bytes = pdf.stamp(original, d["placements"], png, signed_at, signer, request_id, sctx,
-                              signed_by_line=signed_by, plan=d.get("stamp_plan"))
+                              signed_by_line=signed_by, initials_png=initials if resp.get("proof_version") == 3 else png,
+                              appearance=appearance)
         out = Path(output_path).expanduser().resolve() if output_path else Path(d["output_path"])
         audit_p = default_output_paths(None, str(out), request_id)[1] if output_path else Path(d["audit_path"])
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -365,6 +379,7 @@ def apply_signature_response(request_id: str, response_path: str | None = None, 
             "signer_locale": sctx.get("locale"), "signed_by_line": signed_by,
             "date_format": sctx.get("date_format"), "date_text": sctx.get("date_text"),
             "delivery": d.get("delivery", DELIVERY), "ip": None, "user_agent": str(resp.get("user_agent") or "")[:500],
+            "appearance": appearance, "initials_sha256": hashlib.sha256(initials).hexdigest() if initials else None,
             "method": method, "typed_name": typed or None, "signature_source": f"newly {method} in " + ("offline file" if d.get("delivery", DELIVERY) == DELIVERY else "sealed-link page"),
             "consent_text": d["consent_text"], "consent_given": True,
             "original_sha256": d["original_sha256"], "signature_sha256": sig_sha,

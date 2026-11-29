@@ -49,9 +49,7 @@ Only the latest released version may get security fixes.
 
 Of special interest:
 
-- hosted Cloud Worker and site authentication, tenant isolation, operator exports and account erasure;
 - OAuth sessions, token rotation, revocation and replay protection;
-- hosted document retention, capability responses and lifecycle cleanup;
 - the sealed link (AES-256-GCM, key in the URL fragment);
 - the ntfy.sh relay handling;
 - reply verification (request id, document hash, HMAC, one-time use, expiry);

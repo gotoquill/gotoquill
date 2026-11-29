@@ -6,6 +6,14 @@ The exporter supports `--dest` and `--dry-run`. It incrementally adds or updates
 
 An empty directory is a valid first destination. An existing reviewed tree is updated in place. Review the dry-run list and diff before accepting each sync. Integrate public contributions into the authoritative source before exporting again. Keep any destination commits and remote setup as separate, explicitly authorized actions. Initial public history must be fresh and must not import private commits, tags, or branches.
 
-Install from this checkout with `python -m pip install -e '.[dev]'` and run `python -m pytest -q`. Public CI runs Local pytest manually on Python 3.10-3.13; it does not build packages. Run the published package with `uvx gotoquill mcp`. Build public wheels and source archives only from this reviewed public tree and inspect their contents. The private package configuration includes the whole `gotoquill/` directory, including the private Cloud skeleton when built from private source.
+After the first npm release, use `npx -y gotoquill mcp`. Until then follow the
+checkout build in [README.md](README.md#install). Build the bundle and run
+`python scripts/build-wrapper-assets.py` before installing the Python package.
+`uvx gotoquill mcp` remains the Python package alternative after PyPI 0.4.0; TS
+is the default with Node 20+, otherwise Python with one stderr notice.
+`GOTOQUILL_ENGINE=python|ts` overrides selection; explicit TS requires Node 20+.
+CI builds packages without uploading them on PRs. Release tag workflows have
+publication side effects and require separate authorization. Build public wheels
+and source archives only from this reviewed tree and inspect their contents.
 
-The [CLA](CLA.md), [trademark policy](TRADEMARK.md), and Cloud data-handling texts are approved. CLA signing remains inactive and `CLA_ENABLED` stays off until separate approval. Repository publication, package publication, deployment, and submissions each require their own owner authorization. Public source: [gotoquill/gotoquill](https://github.com/gotoquill/gotoquill). Product and support links use [gotoquill.com](https://gotoquill.com).
+The [CLA](CLA.md) and [trademark policy](TRADEMARK.md) are approved. See [Privacy](https://gotoquill.com/privacy/) for product privacy information. CLA signing remains inactive and `CLA_ENABLED` stays off until separate approval. Repository publication, package publication, deployment, and submissions each require their own owner authorization. Public source: [gotoquill/gotoquill](https://github.com/gotoquill/gotoquill). Product and support links use [gotoquill.com](https://gotoquill.com).

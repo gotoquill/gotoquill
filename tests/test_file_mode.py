@@ -46,7 +46,8 @@ def test_html_is_self_contained(req, pdf_file):
     assert d["pdf_base64"] and d["boxes"] and d["response_name"] == "Contract signature"
     # Privacy links are deliberate navigation, not external resources or network dependencies.
     external = re.findall(r"""(?:src|href)\s*=\s*["'](https?://[^"']+)""", html)
-    assert set(external) == {"https://gotoquill.com/privacy/", "https://gotoquill.com/privacy/he/"}
+    assert set(external) == {"https://gotoquill.com/privacy/", "https://gotoquill.com/privacy/he/",
+                             "https://gotoquill.com/privacy/#local"}
     assert "connect-src 'none'" in html
     assert base64.b64decode(d["pdf_base64"]) == pdf_file.read_bytes()
     assert "const PAGES" not in html and "pdfjs.GlobalWorkerOptions.workerSrc=scriptBlob" in html
@@ -120,3 +121,31 @@ def test_done_screen_receipt_primary_and_share(req):
     trouble = done[done.index('<details id="trouble"'):done.index("</details>")]
     assert 'id="code"' in trouble and 'id="copy"' in trouble
     assert "function notifyHost" in html and "navigator.share" in html
+
+
+def test_v3_authenticates_color_and_independent_initials(req):
+    from gotoquill.appearance import proof_message_v3
+    r, _, d = req
+    response = make_response(d, proof_version=3, appearance={'version': 1, 'ink_color': 'blue', 'pen_thickness': 'thin'},
+                             initials_png_base64=base64.b64encode(PNG).decode())
+    sha = hashlib.sha256(PNG).hexdigest()
+    response['proof'] = hmac.new(bytes.fromhex(d['key']), proof_message_v3(
+        d['request_id'], d['original_sha256'], sha, sha, response, [], d['consent_text']).encode(), hashlib.sha256).hexdigest()
+    for change in [{'appearance': {'version': 1, 'ink_color': 'blue', 'pen_thickness': 'bold'}},
+                   {'appearance': {'version': 1, 'ink_color': 'blue'}},
+                   {'appearance': {'version': 1, 'ink_color': 'black'}},
+                   {'initials_png_base64': None}, {'proof_version': 1}]:
+        with pytest.raises(SignError, match='proof'):
+            offline.apply_signature_response(r['request_id'], response_text=json.dumps({**response, **change}))
+    out = offline.apply_signature_response(r['request_id'], response_text=json.dumps(response))
+    assert out['status'] == 'completed'
+    audit = json.load(open(out['audit_path']))
+    assert audit['appearance'] == response['appearance']
+    assert audit['initials_sha256'] == sha
+
+
+def test_legacy_proof_cannot_introduce_appearance(req):
+    r, _, d = req
+    response = make_response(d, appearance={'version': 1, 'ink_color': 'blue'})
+    with pytest.raises(SignError, match='proof'):
+        offline.apply_signature_response(r['request_id'], response_text=json.dumps(response))

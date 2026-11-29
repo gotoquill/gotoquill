@@ -172,7 +172,7 @@ def test_pages_markers_placeholder_multi_spot(p):
         s += (ROOT / "web" / "index.html").read_text(encoding="utf-8")
     assert 'id="padPh"' in s and ">Sign here</div>" in s and "'padPh').classList.toggle('hidden', strokes.length > 0)" in s
     assert "x.onclick = goToPad" in s and "scrollIntoView({behavior: 'smooth'" in s
-    assert 'id="applyAll"' in s and "I agree this signature will be applied to all ' + SPOTS + ' signature spots in this document" in s
+    assert 'id="applyAll"' in s and "I agree my signature and separate initials will be applied to all ' + SPOTS + ' signature spots in this document" in s
     assert "SPOTS < 2 || $('applyAll').checked" in s
     assert "Copy reply" not in s and "backCopy" not in s
 

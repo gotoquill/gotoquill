@@ -258,18 +258,29 @@ def _candidates(pi: PageInfo, lab, text, grp, kind: str) -> list[tuple[float, st
                 cands.append((lab.y0 - b.y1 + 4, "box", b, b))
             elif 0 <= b.y0 - lab.y1 <= 28:  # label above the box
                 cands.append((b.y0 - lab.y1 + 8, "box", b, b))
-    for r in pi.rules:
-        if any(r.intersects(b) for b in getattr(pi, "id_targets", [])):
-            continue
+    rules = [r for r in pi.rules
+             if not any(r.intersects(b) for b in getattr(pi, "id_targets", []))]
+
+    def inline_gap(r):
+        if abs(r.y0 - lab.y1) <= 6 or lab.y0 - 2 <= r.y0 <= lab.y1 + 3:
+            return (r.x0 - lab.x1 if r.x0 >= lab.x1 - 3 else
+                    lab.x0 - r.x1 if r.x1 <= lab.x0 + 3 else None)
+        return None
+
+    # A rule below a caption is a fallback, never a replacement for its inline blank.
+    has_inline = any((g := inline_gap(r)) is not None and g <= 60 for r in rules)
+    # A wider gap can still mark an inline blank even when it is not a candidate.
+    followed_by_rule = any((g := inline_gap(r)) is not None and
+                           r.x0 >= lab.x1 - 3 and g <= 100 for r in rules)
+    for r in rules:
         y = r.y0
+        g = inline_gap(r)
         if _hover(r, lab) > 0 and -1 <= lab.y0 - y <= 16:  # line above the label
             cands.append((lab.y0 - y, "line", r, _above_line(pi, r, kind)))
-        elif _is_rtl_text(text) and _hover(r, lab) > 0 and 0 <= y - lab.y1 <= 28:
+        elif g is not None and g <= 60:
+            cands.append((max(g, 0) + 2, "line", r, _above_line(pi, r, kind)))
+        elif not has_inline and not followed_by_rule and _hover(r, lab) > 0 and 0 <= y - lab.y1 <= 28:
             cands.append((y - lab.y1 + 8, "line", r, _above_line(pi, r, kind)))
-        elif abs(y - lab.y1) <= 6 or (lab.y0 - 2 <= y <= lab.y1 + 3):  # same row
-            g = r.x0 - lab.x1 if r.x0 >= lab.x1 - 3 else lab.x0 - r.x1 if r.x1 <= lab.x0 + 3 else None
-            if g is not None and g <= 60:
-                cands.append((max(g, 0) + 2, "line", r, _above_line(pi, r, kind)))
     if not cands and (text.rstrip().endswith((":", "：")) or text.lstrip().startswith(":")):
         rtl = _is_rtl_text(text)
         w = 150 if kind == "signature" else 90

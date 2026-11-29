@@ -7,7 +7,9 @@ pending request only with `--request`.
 
 ## Install from a source checkout
 
-Run the MCP server with `uvx gotoquill mcp`. For this example and its local helper,
+Run the MCP server with `npx -y gotoquill mcp` after the first npm release. The PyPI 0.4.0 alternative
+is `uvx gotoquill mcp`; it defaults to the same TS bundle with Node 20+,
+otherwise Python with one stderr notice. `GOTOQUILL_ENGINE=python|ts` overrides selection. For this example and its local helper,
 clone [gotoquill/gotoquill](https://github.com/gotoquill/gotoquill).
 
 From the repository root:
@@ -31,7 +33,7 @@ are locked in `uv.lock`.
 
 ```python
 local = {"command": "gotoquill", "args": ["mcp"]}
-cloud = {"url": "https://mcp.gotoquill.com/mcp", "auth": oauth_access_token}
+cloud = {"url": "https://mcp.example.invalid/mcp", "auth": oauth_access_token}
 # Use one, never both. oauth_access_token comes from your authorized OAuth flow.
 async with gotoquill_tools(**local) as tools:
     # Pass tools to your LangChain agent or keep this context around a LangGraph run.

@@ -1,0 +1,1207 @@
+{
+  "tools": [
+    {
+      "name": "request_signature",
+      "description": "Ask a human to sign a PDF. Use pdf_path locally or pdf_base64 / pdf_url remotely.\nExample: request_signature(pdf_path=\"/home/me/contract.pdf\")\nDefault delivery=\"unset\": MCP Apps hosts show the panel and return immediately; elsewhere get a sealed link.\nTell the user to sign in the panel or show sign_url, then call wait_for_signature in the same turn.\nExplicit delivery: \"link\", \"page\" (browser or card), \"file\" (offline). Only browser tabs auto-wait.\nFull options: gotoquill://help.\n",
+      "inputSchema": {
+        "properties": {
+          "pdf_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Pdf Path"
+          },
+          "signer_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Signer Name"
+          },
+          "delivery": {
+            "default": "unset",
+            "title": "Delivery",
+            "type": "string"
+          },
+          "output_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Output Path"
+          },
+          "document_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Document Name"
+          },
+          "placements": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Placements"
+          },
+          "add_date": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "default": false,
+            "title": "Add Date"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Message"
+          },
+          "proof_line": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "default": true,
+            "title": "Proof Line"
+          },
+          "date_format": {
+            "anyOf": [
+              {
+                "enum": [
+                  "DD/MM/YYYY",
+                  "MM/DD/YYYY",
+                  "YYYY-MM-DD"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Date Format"
+          },
+          "expires_in_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Expires In Minutes"
+          },
+          "open_browser": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Open Browser"
+          },
+          "share_link": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "default": false,
+            "title": "Share Link"
+          },
+          "html_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Html Path"
+          },
+          "spots": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Spots"
+          },
+          "on_complete_command": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "On Complete Command"
+          },
+          "on_complete_webhook": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "On Complete Webhook"
+          },
+          "return_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Return To"
+          },
+          "wait_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Wait Seconds"
+          },
+          "webhook_headers": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Webhook Headers"
+          },
+          "webhook_body": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Webhook Body"
+          },
+          "pdf_base64": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Pdf Base64"
+          },
+          "pdf_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Pdf Url"
+          }
+        },
+        "title": "request_signatureArguments",
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Request a human signature",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://gotoquill/sign-v2.html",
+          "visibility": [
+            "model",
+            "app"
+          ]
+        },
+        "ui/resourceUri": "ui://gotoquill/sign-v2.html"
+      }
+    },
+    {
+      "name": "get_signature_status",
+      "description": "Check a signing request. Example: get_signature_status(request_id=\"req_0123456789abcdef\")\nstatus: pending, completed, declined, expired or cancelled. When completed it has signed_pdf_path:\nsend that file to the user. Pass wait_seconds=600 to wait. request_id defaults to the latest request.",
+      "inputSchema": {
+        "properties": {
+          "request_id": {
+            "default": "",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "wait_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "default": 0,
+            "title": "Wait Seconds"
+          }
+        },
+        "title": "get_signature_statusArguments",
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Get signature request status",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "connect_notifications",
+      "description": "Optional one-time setup so a finished signature wakes you later. Not needed for normal signing.\nExample: connect_notifications(webhook_url=\"https://example.com/hook\"); action: connect|status|test|remove.\nOpenClaw is auto-detected (changing an existing config needs yes=true after showing the plan).",
+      "inputSchema": {
+        "properties": {
+          "action": {
+            "default": "connect",
+            "title": "Action",
+            "type": "string"
+          },
+          "webhook_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Webhook Url"
+          },
+          "headers": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Headers"
+          },
+          "body_template": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Body Template"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Name"
+          },
+          "telegram_bot_token_env": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Telegram Bot Token Env"
+          },
+          "chat_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Chat Id"
+          },
+          "openclaw": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Openclaw"
+          },
+          "openclaw_config": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Openclaw Config"
+          },
+          "openclaw_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Openclaw Url"
+          },
+          "openclaw_action": {
+            "default": "wake",
+            "title": "Openclaw Action",
+            "type": "string"
+          },
+          "openclaw_agent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Openclaw Agent"
+          },
+          "yes": {
+            "default": false,
+            "title": "Yes",
+            "type": "boolean"
+          },
+          "test": {
+            "default": true,
+            "title": "Test",
+            "type": "boolean"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Target Id"
+          }
+        },
+        "title": "connect_notificationsArguments",
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Connect completion notifications",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "wait_for_signature",
+      "description": "Wait until the human signs (up to 600 s). Call right after request_signature, in the same turn.\nExample: wait_for_signature(request_id=\"req_0123456789abcdef\")\nrequest_id defaults to the latest request. If status is still pending, call it again.\nWhen completed, tell the user signed_pdf_path.",
+      "inputSchema": {
+        "properties": {
+          "request_id": {
+            "default": "",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "wait_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "default": 600,
+            "title": "Wait Seconds"
+          }
+        },
+        "title": "wait_for_signatureArguments",
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Wait for human to sign",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "sign_pdf",
+      "description": "Ask a human to sign a PDF.\nExample: sign_pdf(pdf_path=\"/home/me/contract.pdf\")\nDefault delivery=\"unset\": MCP Apps hosts show the panel and return immediately. Tell the user to sign\nthere, then call wait_for_signature in the same turn. Other hosts open a browser page and wait.\nExplicit \"link\" returns an encrypted phone link; \"page\" selects the page/card.\nRemote inputs: pdf_base64 or pdf_url. When completed, return signed_pdf_path or signed_pdf_url.",
+      "inputSchema": {
+        "properties": {
+          "pdf_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Pdf Path"
+          },
+          "signer_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Signer Name"
+          },
+          "delivery": {
+            "default": "unset",
+            "title": "Delivery",
+            "type": "string"
+          },
+          "wait_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "default": 600,
+            "title": "Wait Seconds"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Path"
+          },
+          "file_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "File Path"
+          },
+          "pdf_base64": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Pdf Base64"
+          },
+          "pdf_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Pdf Url"
+          },
+          "date_format": {
+            "anyOf": [
+              {
+                "enum": [
+                  "DD/MM/YYYY",
+                  "MM/DD/YYYY",
+                  "YYYY-MM-DD"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Date Format"
+          }
+        },
+        "title": "sign_pdfArguments",
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Sign a PDF (request + wait)",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://gotoquill/sign-v2.html",
+          "visibility": [
+            "model",
+            "app"
+          ]
+        },
+        "ui/resourceUri": "ui://gotoquill/sign-v2.html"
+      }
+    },
+    {
+      "name": "cancel_request",
+      "description": "Cancel a pending request. Example: cancel_request(request_id=\"req_0123456789abcdef\")",
+      "inputSchema": {
+        "properties": {
+          "request_id": {
+            "default": "",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "title": "cancel_requestArguments",
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Cancel a signature request",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "apply_signature_response",
+      "description": "Finish a delivery='file' request with the human's reply.\nExample: apply_signature_response(request_id=\"req_...\", response_text=\"GOTOQUILL1...\")\nor response_path=\"/path/x.gotoquill\". Writes the signed PDF + audit JSON.",
+      "inputSchema": {
+        "properties": {
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "response_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Response Path"
+          },
+          "response_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Response Text"
+          },
+          "output_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Output Path"
+          }
+        },
+        "required": [
+          "request_id"
+        ],
+        "title": "apply_signature_responseArguments",
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Apply offline signature response",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "ui_load_page",
+      "description": "(In-chat view only) Load at most 48 KiB of a WebP page, using next_offset until null.",
+      "inputSchema": {
+        "properties": {
+          "sign_token": {
+            "title": "Sign Token",
+            "type": "string"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "length": {
+            "default": 49152,
+            "title": "Length",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sign_token",
+          "page"
+        ],
+        "title": "ui_load_pageArguments",
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Load a preview page chunk",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://gotoquill/sign-v2.html",
+          "visibility": [
+            "app"
+          ]
+        }
+      }
+    },
+    {
+      "name": "ui_load_document",
+      "description": "(In-chat view only) Load the document preview for a signing request.",
+      "inputSchema": {
+        "properties": {
+          "sign_token": {
+            "title": "Sign Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sign_token"
+        ],
+        "title": "ui_load_documentArguments",
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Load document for in-chat signing UI",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://gotoquill/sign-v2.html",
+          "visibility": [
+            "app"
+          ]
+        }
+      }
+    },
+    {
+      "name": "ui_submit_signature",
+      "description": "(In-chat view only) Submit the human's signature or decline. Saved signatures need the page's\none-time vault_nonce, which only the human's view receives.",
+      "inputSchema": {
+        "properties": {
+          "sign_token": {
+            "title": "Sign Token",
+            "type": "string"
+          },
+          "decision": {
+            "title": "Decision",
+            "type": "string"
+          },
+          "signature_png_base64": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Signature Png Base64"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Method"
+          },
+          "typed_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Typed Name"
+          },
+          "signer_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Signer Name"
+          },
+          "consent": {
+            "default": false,
+            "title": "Consent",
+            "type": "boolean"
+          },
+          "decline_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decline Reason"
+          },
+          "use_saved": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Use Saved"
+          },
+          "save_as": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Save As"
+          },
+          "vault_nonce": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Vault Nonce"
+          },
+          "signer_timezone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Signer Timezone"
+          },
+          "signer_utc_offset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Signer Utc Offset"
+          },
+          "signer_locale": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Signer Locale"
+          },
+          "signed_by_line": {
+            "default": false,
+            "title": "Signed By Line",
+            "type": "boolean"
+          },
+          "initials_png_base64": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Initials Png Base64"
+          },
+          "appearance": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Appearance"
+          },
+          "date_format": {
+            "anyOf": [
+              {
+                "enum": [
+                  "DD/MM/YYYY",
+                  "MM/DD/YYYY",
+                  "YYYY-MM-DD"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Date Format"
+          },
+          "date_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Date Text"
+          }
+        },
+        "required": [
+          "sign_token",
+          "decision"
+        ],
+        "title": "ui_submit_signatureArguments",
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Submit human signature or decline",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://gotoquill/sign-v2.html",
+          "visibility": [
+            "app"
+          ]
+        }
+      }
+    },
+    {
+      "name": "ui_delete_saved_signature",
+      "description": "(In-chat view only) Delete a saved signature when the human clicks Delete. Returns no images.",
+      "inputSchema": {
+        "properties": {
+          "sign_token": {
+            "title": "Sign Token",
+            "type": "string"
+          },
+          "vault_nonce": {
+            "title": "Vault Nonce",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Name"
+          }
+        },
+        "required": [
+          "sign_token",
+          "vault_nonce"
+        ],
+        "title": "ui_delete_saved_signatureArguments",
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Delete a saved signature",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://gotoquill/sign-v2.html",
+          "visibility": [
+            "app"
+          ]
+        }
+      }
+    }
+  ],
+  "resources": [
+    {
+      "name": "gotoquill signing view",
+      "uri": "ui://gotoquill/sign-v2.html",
+      "description": "In-chat page where the human previews the PDF and signs it",
+      "mimeType": "text/html;profile=mcp-app",
+      "_meta": {
+        "ui": {
+          "prefersBorder": true
+        }
+      }
+    },
+    {
+      "name": "gotoquill signing view (compatibility)",
+      "uri": "ui://gotoquill/sign.html",
+      "description": "",
+      "mimeType": "text/html;profile=mcp-app",
+      "_meta": {
+        "ui": {
+          "prefersBorder": true
+        }
+      }
+    },
+    {
+      "name": "gotoquill full guide",
+      "uri": "gotoquill://help",
+      "description": "Full guide: delivery modes, placements, dates, hooks, return_to, file mode.",
+      "mimeType": "text/plain"
+    }
+  ],
+  "prompts": [
+    {
+      "name": "try_gotoquill",
+      "title": "Try Gotoquill",
+      "description": "Create a short sample NDA and let me sign it.",
+      "arguments": []
+    }
+  ],
+  "prompt": {
+    "description": "Create a short sample NDA and let me sign it.",
+    "messages": [
+      {
+        "role": "user",
+        "content": {
+          "type": "text",
+          "text": "Create a short sample NDA between my company and Dana Cohen, then let me sign it. Gotoquill has no document-generation API. If the host can generate a PDF, supply it to request_signature using pdf_path, pdf_url, or pdf_base64. Otherwise, explain the fallback and use examples/sample_contract.pdf from the Local checkout if available, with signer_name='Dana Cohen'. Resolve its absolute path before calling request_signature. If no PDF is available, ask me to attach one. Show the signing panel or returned sign_url so I can review it. The signer must review the PDF and consent in the signing UI before it is signed. Follow the tool's next guidance to wait and return the signed PDF."
+        }
+      }
+    ],
+    "resultType": "complete"
+  },
+  "instructions": "Human confirmation required: never claim a document is signed unless the human used the signing UI (or sealed link) and explicitly consented. Do not forge signatures or identity documents. gotoquill is not legal advice.\n\ngotoquill gets a human's signature on a local PDF. Call request_signature(pdf_path='/path/file.pdf'). By default an MCP Apps host shows the in-chat panel; tell the user to sign there. Other hosts return an encrypted sign_url; show it to the user. Explicit delivery='link' always requests the encrypted link. In the SAME turn call wait_for_signature(request_id='req_...') and repeat while pending. When completed, give the user signed_pdf_path. sign_pdf also returns immediately with the panel in UI hosts; elsewhere it opens a browser page and waits. Every result has a 'next' field: follow it. Details: read resource gotoquill://help.",
+  "help": "gotoquill gets a human's signature on a local PDF. 1) call request_signature with pdf_path. By default it shows the in-chat panel in hosts advertising MCP Apps; tell the user to sign there, then call wait_for_signature in the same turn. Elsewhere it returns a one-time encrypted sign_url and QR code; send the link to the user. Explicit delivery='link' selects the encrypted link in every host. sign_pdf uses the same panel default in UI hosts, but keeps its browser page and blocking wait elsewhere. 2) IMMEDIATELY start waiting in a way that will wake you; never end your turn assuming you will be told (you only act on your own turns). In priority order: (a) if you can run background shell jobs that notify you when they exit, run `gotoquill wait <request_id>` in the background (exit 0 = signed, prints the status JSON); (b) otherwise call wait_for_signature(request_id, wait_seconds=600) (same as get_signature_status with wait_seconds=600) again and again in the same turn until the status is 'completed' (or declined/expired/cancelled); (c) or pass on_complete_command / on_complete_webhook (+ webhook_headers) to request_signature. ONE-TIME SETUP: call connect_notifications once (it auto-detects OpenClaw, or takes a webhook / Telegram target); afterwards every request_signature without hooks uses the saved targets, so you are woken when it is signed even after your turn ends. This server also watches every request itself, stamps the PDF when the reply arrives, and sends notifications/resources/updated for gotoquill://requests/<request_id> plus a log message. The signed PDF is at output_path and the audit record at audit_path. Show the user preview_png_path (where the signature goes) before sending the link, and when it is completed attach the signed PDF (signed_pdf_path) back to the signer in the chat right away, without being asked. If the user is at this computer you can use delivery='page' (local page / in-chat view); in MCP Apps hosts the in-chat view posts 'I signed \u2026' into the chat when they sign. Pass return_to (whatsapp[:phone], telegram[:bot], sms[:phone] or an https/app link with {text}) so the phone page's 'Back to chat' button returns them to your chat with 'I signed \u2705' pre-filled. NO internet path between you and the human (e.g. you run in the cloud, they are on a phone)? Use request_signature(..., delivery='file'): it writes one offline HTML file; send it to the user, they sign in any browser and send back a '.gotoquill' reply file or a code starting with GOTOQUILL1; then call apply_signature_response(request_id, response_path=... or response_text=...).\n\nrequest_signature options:\nAsk the human to sign a local PDF.\n\n        delivery (default \"unset\"): in MCP Apps hosts, opens the in-chat signing panel and returns immediately.\n        Tell the user to sign in the panel, then call wait_for_signature in the same turn, repeating while pending.\n        Without MCP Apps support, defaults to \"link\". Explicit delivery values are honored.\n        delivery \"link\": returns sign_url, a one-time end-to-end encrypted link to a static signing page\n        that works on any phone or computer (plus qr_png_path / qr_ascii). Only ciphertext passes through the\n        relay (ntfy.sh by default). Send the link to the human, then call wait_for_signature (or\n        get_signature_status(wait_seconds=600)) in the same turn, repeating until it is final;\n        it fetches the encrypted reply and writes the signed PDF (default <name>.signed.pdf next to the\n        original, or output_path) and an audit JSON. Expires in 60 min by default (max 180).\n        delivery \"page\": the human is at THIS computer: a temporary page on 127.0.0.1 opens in the browser (or\n        inside the chat in apps with MCP Apps support).\n        delivery \"link-file\": like \"link\" but writes ONE self-contained HTML ('<name> - sign.html' or html_path)\n            with the page and link params inside, to send in the chat; the signer opens it (needs internet) and the\n            encrypted reply comes back via the relay; poll get_signature_status as for \"link\".\n        delivery \"file\": NO internet path between you and the human: writes ONE offline HTML file\n        ('<name> - sign.html', or html_path) to send them in the chat. They send back\n        '<name> - signature.gotoquill' or a pasted GOTOQUILL1 code; then call apply_signature_response.\n\n        placements: list of {\"page\": 1, \"x\": 72, \"y\": 650, \"width\": 180, \"height\": 60} in PDF points\n        (origin top-left, 72 pt = 1 inch) or {\"field_name\": \"Signature1\"}; optional \"kind\":\n        \"signature\" | \"initials\" | \"date\". Omit to auto-place: signature form fields, else labels such as\n        'Signature' / 'Sign here' / '\u05d7\u05ea\u05d9\u05de\u05ea \u05d4\u05de\u05d1\u05d5\u05d8\u05d7' / 'Firma' / 'Unterschrift' next to an empty drawn box or ruled\n        line (left, right, above or below; LTR and RTL). Every detected spot is signed unless spots says otherwise\n        (\"all\", \"first\", \"last\" or 1-based spot numbers like [1, 3]). Scanned PDFs / no label: bottom-right of the\n        last page, with placement_info.guess=true.\n        The result has placements, placement_info (method, guess, note) and preview_png_path(s): page images with\n        the signature/date spots highlighted. SHOW THE PREVIEW to the user before sending the link. The signing\n        page highlights the same spots.\n        add_date: date the signature. Fills the document's own date spot (a date form field, else a 'Date'/'\u05ea\u05d0\u05e8\u05d9\u05da'\n        label with a ruled line near the signature; an explicit kind \"date\" placement wins) and, if proof_line\n        (default true), prints a small 'Signed 25/10/2026, 19:20 (America/New_York)' line under each signature in\n        the signer's own time zone. date_format: DD/MM/YYYY, MM/DD/YYYY or YYYY-MM-DD (numeric strftime aliases also accepted).\n        Default DD/MM/YYYY, except en-US uses MM/DD/YYYY. Dates are always numeric.\n        share_link: deprecated (tunnel for delivery=\"page\", unavailable in this Node server); prefer delivery=\"link\" for another device.\n        on_complete_command: shell command run ONCE when it finishes (status JSON on stdin; env GOTOQUILL_STATUS,\n        GOTOQUILL_SIGNED_PDF, GOTOQUILL_REQUEST_ID, GOTOQUILL_PREVIEW_PNG, GOTOQUILL_NEXT).\n        on_complete_webhook: URL that gets the status JSON POSTed once when it finishes.\n        webhook_headers: extra headers for on_complete_webhook, e.g. {\"Authorization\": \"env:MY_HOOK_AUTH\"}; \"env:VAR\"\n        is read when the hook fires so the secret never sits in request files. Every webhook POST also carries\n        X-Gotoquill-Timestamp and X-Gotoquill-Signature (sha256=HMAC-SHA256 of \"<timestamp>.<body>\" with the local\n        secret). webhook_body: optional JSON template with {{request_id}} {{status}} {{document_name}}\n        {{signed_pdf_path}} {{next}} {{message}} or \"{{status_json}}\". With no hooks passed, the targets saved by\n        connect_notifications / `gotoquill connect` are used automatically.\n        return_to: where the signer's \"Back to chat\" button goes after signing, with \"I signed \u2705\" pre-filled:\n        \"whatsapp[:<phone>]\", \"telegram[:<bot>]\", \"sms[:<phone>]\", or an https:// / app deep link with a {text}\n        placeholder (allow-listed schemes only). It travels inside the encrypted request, not in the link. Without\n        it the page offers the phone's share sheet / copy. In MCP Apps hosts the in-chat view posts \"I signed \u2026\"\n        into the chat itself (ui/message), so the conversation continues with no extra tap.\n        wait_seconds (default 0, max 600): block (async, with progress notifications) until the human finishes or\n        the time passes; the result then includes final_status. Only use it if the link was already shown to the\n        human some other way (e.g. URL elicitation). In-chat requests always return immediately so the card can render.\n        GETTING TOLD: after this returns, IMMEDIATELY start waiting in a way that wakes you; never end your turn\n        assuming you will be told: (a) run `gotoquill wait <request_id>` as a background shell job if your host\n        notifies you when it exits; (b) else call get_signature_status(wait_seconds=600) repeatedly in this turn;\n        (c) or use the hooks. The server also watches the request, stamps the PDF and sends\n        notifications/resources/updated for gotoquill://requests/<request_id>.\n        "
+}

@@ -2,14 +2,16 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.gotoquill/gotoquill",
   "title": "gotoquill",
-  "description": "Human-confirmed PDF signing. Local stdio via PyPI; hosted Cloud with OAuth.",
-  "version": "0.3.0",
+  "description": "Human-confirmed local PDF signing. npm first; Python wrapper available after the 0.4.0 releases.",
+  "version": "0.4.0",
   "websiteUrl": "https://gotoquill.com/docs/connect/",
   "icons": [
     {
       "src": "https://gotoquill.com/icons/icon-512.png",
       "mimeType": "image/png",
-      "sizes": ["512x512"]
+      "sizes": [
+        "512x512"
+      ]
     }
   ],
   "repository": {
@@ -18,10 +20,27 @@
   },
   "packages": [
     {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "gotoquill",
+      "version": "0.4.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp",
+          "description": "Run the local stdio MCP server"
+        }
+      ]
+    },
+    {
       "registryType": "pypi",
       "registryBaseUrl": "https://pypi.org",
       "identifier": "gotoquill",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"
@@ -33,12 +52,6 @@
           "description": "Run the local stdio MCP server"
         }
       ]
-    }
-  ],
-  "remotes": [
-    {
-      "type": "streamable-http",
-      "url": "https://mcp.gotoquill.com/mcp"
     }
   ]
 }

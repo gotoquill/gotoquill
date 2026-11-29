@@ -8,7 +8,14 @@ the **opt-in** end-to-end matrix. It checks that real agent clients, driven by a
 3. wait for it, and
 4. report the signed PDF path.
 
-The matrix is not part of the default pytest run.
+The matrix is not part of the default pytest run. The separate Local reference
+MCP Apps host test runs in CI: `npm ci --prefix tests/e2e/mcp_apps_host`, then
+`npm test --prefix tests/e2e/mcp_apps_host` after installing Python dependencies
+and Playwright Chromium. It uses the real AppBridge, isolated stdio sessions,
+a strict iframe CSP, and rejects any network attempt from the card. Coverage:
+one-page and 12-page signing, Hebrew RTL, decline, expiry, and invalid initialization.
+Set `GOTOQUILL_SCREENSHOT_DIR` to choose where rendered and signed screenshots go.
+See [Local MCP Apps](LOCAL-MCP-APPS.md) for defaults and manual host checks.
 
 ## Automated matrix (free clients, local model)
 
@@ -106,9 +113,11 @@ asks the user for the id.
 
 What gotoquill does about it (server side):
 
-- `sign_pdf(pdf_path=...)` does the whole job in one call: it opens the page and waits for the signature.
-- `request_signature(delivery="page")` also waits (up to 120 s, `GOTOQUILL_PAGE_AUTOWAIT`) when the page opened,
-  so a model that stops after one tool call still gets `status=completed` and `signed_pdf_path`.
+- In MCP Apps hosts, `sign_pdf` and `request_signature` show the card by default and return immediately.
+  The model must tell the human to sign in the panel and call `wait_for_signature` in the same turn.
+- Without MCP Apps, `request_signature` defaults to the sealed link. `sign_pdf` opens a browser page and waits.
+- `request_signature(delivery="page")` auto-waits up to 120 s (`GOTOQUILL_PAGE_AUTOWAIT`) only when a browser tab
+  opened. It never waits before returning an in-chat card, even with explicit `wait_seconds`.
 - Tool descriptions are short, imperative and include a sample call; the long guide lives in `gotoquill://help`.
 - Inputs are lenient: relative paths, `~`, `file://` URLs, a missing `.pdf`, `"600"` for numbers, `"true"` for
   booleans, JSON strings for lists, and `local`/`browser` for `delivery="page"`.

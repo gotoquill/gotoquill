@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "gotoquill",
-  "version": "1.0.0",
-  "description": "Request human signatures on PDFs and retrieve signed documents through Gotoquill Cloud. A human must review and consent in the signing UI.",
+  "version": "0.4.0",
+  "description": "Sign your own PDFs locally with human consent. Uses npx -y gotoquill mcp after the first npm release.",
   "author": {
     "name": "Shay Levi"
   },

@@ -1,5 +1,9 @@
 # After signing: why there is no "Back to chat" button
 
+In Local MCP Apps hosts, the in-chat card is the default. It sends `ui/message`
+and `ui/update-model-context` after consent; the assistant should already be
+calling `wait_for_signature` in the same turn. See [Local MCP Apps](LOCAL-MCP-APPS.md).
+
 The signed result reaches the agent automatically, so the signer only needs to leave the page.
 The "Signed ✓" screen therefore shows just *"You can close this window and go back to the chat. Your signed document will be waiting for you there."*, plus a subtle
 **Return to chat** text link when the request set a `return_to` deep link. There is no close button.

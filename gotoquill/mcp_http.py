@@ -61,7 +61,8 @@ def create_http_app(*, pairing_code: str | None = None, public_base: str | None 
 
     from mcp.server.transport_security import TransportSecuritySettings
 
-    mcp = build_server()
+    connector_url = public_base.rstrip("/") + mcp_path if public_base else None
+    mcp = build_server(connector_url=connector_url)
     # Disable DNS rebinding protection so trycloudflare.com Host headers work.
     transport_security = TransportSecuritySettings(enable_dns_rebinding_protection=False)
     mcp_asgi = mcp.streamable_http_app(

@@ -1,0 +1,1774 @@
+{
+  "schema": 1,
+  "width_px": 700,
+  "signed_at": "2026-11-29T15:20:00+00:00",
+  "signer_name": "Dana Cohen",
+  "cases": [
+    {
+      "name": "date-candidate-update",
+      "fixture": "golden/fixtures/date-candidate-update.pdf",
+      "inspection": {
+        "page_count": 1,
+        "page_sizes": [
+          [
+            595.0,
+            842.0
+          ]
+        ],
+        "fields": [
+          {
+            "name": "ClientSignature",
+            "page": 1,
+            "rect": [
+              72.0,
+              500.0,
+              272.0,
+              540.0
+            ]
+          }
+        ]
+      },
+      "placements": [
+        {
+          "page": 1,
+          "x": 72.0,
+          "y": 500.0,
+          "width": 200.0,
+          "height": 40.0,
+          "kind": "signature",
+          "field_name": "ClientSignature"
+        }
+      ],
+      "placement_info": {
+        "guess": false,
+        "detected_signature_spots": 1,
+        "method": "form field",
+        "note": "Found 1 signature spot(s) by form field.",
+        "date_spots": 0
+      },
+      "stamp_placements": [
+        {
+          "page": 1,
+          "x": 72.0,
+          "y": 500.0,
+          "width": 200.0,
+          "height": 40.0,
+          "kind": "signature",
+          "field_name": "ClientSignature"
+        }
+      ],
+      "original": [
+        {
+          "file": "date-candidate-update-original-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "da90f19c2b5654c2da1f310cac3d5bc9e4346d894ac0c4ed16cf74ec001507d6"
+        }
+      ],
+      "stamped": [
+        {
+          "file": "date-candidate-update-stamped-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "8c25d484a51aded414995807a96d8d580aa6dbf7cd293a6300b73c6a72e81a77"
+        }
+      ]
+    },
+    {
+      "name": "date-date",
+      "fixture": "golden/fixtures/date-date.pdf",
+      "inspection": {
+        "page_count": 1,
+        "page_sizes": [
+          [
+            595.0,
+            842.0
+          ]
+        ],
+        "fields": [
+          {
+            "name": "ClientSignature",
+            "page": 1,
+            "rect": [
+              72.0,
+              500.0,
+              272.0,
+              540.0
+            ]
+          }
+        ]
+      },
+      "placements": [
+        {
+          "page": 1,
+          "x": 72.0,
+          "y": 500.0,
+          "width": 200.0,
+          "height": 40.0,
+          "kind": "signature",
+          "field_name": "ClientSignature"
+        }
+      ],
+      "placement_info": {
+        "guess": false,
+        "detected_signature_spots": 1,
+        "method": "form field",
+        "note": "Found 1 signature spot(s) by form field.",
+        "date_spots": 0
+      },
+      "stamp_placements": [
+        {
+          "page": 1,
+          "x": 72.0,
+          "y": 500.0,
+          "width": 200.0,
+          "height": 40.0,
+          "kind": "signature",
+          "field_name": "ClientSignature"
+        }
+      ],
+      "original": [
+        {
+          "file": "date-date-original-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "66fb1efa92d2c2b43b3170c28ccf81337bd9d864a5824b26805bfd087001be30"
+        }
+      ],
+      "stamped": [
+        {
+          "file": "date-date-stamped-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "c1bc44c4c997be5137d6bba147712c12b68353d31f9660fb90095895934e27da"
+        }
+      ]
+    },
+    {
+      "name": "date-dated",
+      "fixture": "golden/fixtures/date-dated.pdf",
+      "inspection": {
+        "page_count": 1,
+        "page_sizes": [
+          [
+            595.0,
+            842.0
+          ]
+        ],
+        "fields": [
+          {
+            "name": "ClientSignature",
+            "page": 1,
+            "rect": [
+              72.0,
+              500.0,
+              272.0,
+              540.0
+            ]
+          }
+        ]
+      },
+      "placements": [
+        {
+          "page": 1,
+          "x": 72.0,
+          "y": 500.0,
+          "width": 200.0,
+          "height": 40.0,
+          "kind": "signature",
+          "field_name": "ClientSignature"
+        }
+      ],
+      "placement_info": {
+        "guess": false,
+        "detected_signature_spots": 1,
+        "method": "form field",
+        "note": "Found 1 signature spot(s) by form field.",
+        "date_spots": 0
+      },
+      "stamp_placements": [
+        {
+          "page": 1,
+          "x": 72.0,
+          "y": 500.0,
+          "width": 200.0,
+          "height": 40.0,
+          "kind": "signature",
+          "field_name": "ClientSignature"
+        }
+      ],
+      "original": [
+        {
+          "file": "date-dated-original-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "f1c8ed6e1632d7616d0d75d585fdbec8df9af17a7004795554c6296d0ace5ea0"
+        }
+      ],
+      "stamped": [
+        {
+          "file": "date-dated-stamped-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "cc22e830d3050befc1f6e4a037a71b440a41f925bc5e5547163b6cbc29a01f39"
+        }
+      ]
+    },
+    {
+      "name": "date-datum",
+      "fixture": "golden/fixtures/date-datum.pdf",
+      "inspection": {
+        "page_count": 1,
+        "page_sizes": [
+          [
+            595.0,
+            842.0
+          ]
+        ],
+        "fields": [
+          {
+            "name": "ClientSignature",
+            "page": 1,
+            "rect": [
+              72.0,
+              500.0,
+              272.0,
+              540.0
+            ]
+          }
+        ]
+      },
+      "placements": [
+        {
+          "page": 1,
+          "x": 72.0,
+          "y": 500.0,
+          "width": 200.0,
+          "height": 40.0,
+          "kind": "signature",
+          "field_name": "ClientSignature"
+        }
+      ],
+      "placement_info": {
+        "guess": false,
+        "detected_signature_spots": 1,
+        "method": "form field",
+        "note": "Found 1 signature spot(s) by form field.",
+        "date_spots": 0
+      },
+      "stamp_placements": [
+        {
+          "page": 1,
+          "x": 72.0,
+          "y": 500.0,
+          "width": 200.0,
+          "height": 40.0,
+          "kind": "signature",
+          "field_name": "ClientSignature"
+        }
+      ],
+      "original": [
+        {
+          "file": "date-datum-original-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "8c93ac47bc86e76e79d0f11458318230386909f57e2b60c6806622b0eafb0351"
+        }
+      ],
+      "stamped": [
+        {
+          "file": "date-datum-stamped-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "2eb6663a39bce8c7471f2f4774aeda223e5cb9014f93760ec3e6d38a66343a6c"
+        }
+      ]
+    },
+    {
+      "name": "date-fecha",
+      "fixture": "golden/fixtures/date-fecha.pdf",
+      "inspection": {
+        "page_count": 1,
+        "page_sizes": [
+          [
+            595.0,
+            842.0
+          ]
+        ],
+        "fields": [
+          {
+            "name": "ClientSignature",
+            "page": 1,
+            "rect": [
+              72.0,
+              500.0,
+              272.0,
+              540.0
+            ]
+          }
+        ]
+      },
+      "placements": [
+        {
+          "page": 1,
+          "x": 72.0,
+          "y": 500.0,
+          "width": 200.0,
+          "height": 40.0,
+          "kind": "signature",
+          "field_name": "ClientSignature"
+        }
+      ],
+      "placement_info": {
+        "guess": false,
+        "detected_signature_spots": 1,
+        "method": "form field",
+        "note": "Found 1 signature spot(s) by form field.",
+        "date_spots": 0
+      },
+      "stamp_placements": [
+        {
+          "page": 1,
+          "x": 72.0,
+          "y": 500.0,
+          "width": 200.0,
+          "height": 40.0,
+          "kind": "signature",
+          "field_name": "ClientSignature"
+        }
+      ],
+      "original": [
+        {
+          "file": "date-fecha-original-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "45185574d22820ac60c58aa17f01b222c09968a5ef9557b80f45f57d328ff471"
+        }
+      ],
+      "stamped": [
+        {
+          "file": "date-fecha-stamped-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "a683e307c36879a7485ef1dbc84d1afb7c7a10682f782ddb1f7a612921d3d47a"
+        }
+      ]
+    },
+    {
+      "name": "date-inline-date",
+      "fixture": "golden/fixtures/date-inline-date.pdf",
+      "inspection": {
+        "page_count": 1,
+        "page_sizes": [
+          [
+            595.0,
+            842.0
+          ]
+        ],
+        "fields": [
+          {
+            "name": "ClientSignature",
+            "page": 1,
+            "rect": [
+              72.0,
+              500.0,
+              272.0,
+              540.0
+            ]
+          }
+        ]
+      },
+      "placements": [
+        {
+          "page": 1,
+          "x": 72.0,
+          "y": 500.0,
+          "width": 200.0,
+          "height": 40.0,
+          "kind": "signature",
+          "field_name": "ClientSignature"
+        },
+        {
+          "page": 1,
+          "x": 120.0,
+          "y": 585.5,
+          "width": 140.0,
+          "height": 14.0,
+          "kind": "date"
+        }
+      ],
+      "placement_info": {
+        "guess": false,
+        "detected_signature_spots": 1,
+        "method": "form field",
+        "note": "Found 1 signature spot(s) by form field. Date goes in 1 detected date spot(s).",
+        "date_spots": 1
+      },
+      "stamp_placements": [
+        {
+          "page": 1,
+          "x": 72.0,
+          "y": 500.0,
+          "width": 200.0,
+          "height": 40.0,
+          "kind": "signature",
+          "field_name": "ClientSignature"
+        },
+        {
+          "page": 1,
+          "x": 120.0,
+          "y": 585.5,
+          "width": 140.0,
+          "height": 14.0,
+          "kind": "date"
+        }
+      ],
+      "original": [
+        {
+          "file": "date-inline-date-original-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "d8e6240e6002bb80e1db76e26246228f352b00032790bc3fe383bfbcde2bd93b"
+        }
+      ],
+      "stamped": [
+        {
+          "file": "date-inline-date-stamped-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "08f7793b22c4a8c317c685bb3c74bc0ef6f1ccdc2f3879cb703d64558e4a4fcd"
+        }
+      ]
+    },
+    {
+      "name": "date-inline-dated",
+      "fixture": "golden/fixtures/date-inline-dated.pdf",
+      "inspection": {
+        "page_count": 1,
+        "page_sizes": [
+          [
+            595.0,
+            842.0
+          ]
+        ],
+        "fields": [
+          {
+            "name": "ClientSignature",
+            "page": 1,
+            "rect": [
+              72.0,
+              500.0,
+              272.0,
+              540.0
+            ]
+          }
+        ]
+      },
+      "placements": [
+        {
+          "page": 1,
+          "x": 72.0,
+          "y": 500.0,
+          "width": 200.0,
+          "height": 40.0,
+          "kind": "signature",
+          "field_name": "ClientSignature"
+        },
+        {
+          "page": 1,
+          "x": 120.0,
+          "y": 585.5,
+          "width": 140.0,
+          "height": 14.0,
+          "kind": "date"
+        }
+      ],
+      "placement_info": {
+        "guess": false,
+        "detected_signature_spots": 1,
+        "method": "form field",
+        "note": "Found 1 signature spot(s) by form field. Date goes in 1 detected date spot(s).",
+        "date_spots": 1
+      },
+      "stamp_placements": [
+        {
+          "page": 1,
+          "x": 72.0,
+          "y": 500.0,
+          "width": 200.0,
+          "height": 40.0,
+          "kind": "signature",
+          "field_name": "ClientSignature"
+        },
+        {
+          "page": 1,
+          "x": 120.0,
+          "y": 585.5,
+          "width": 140.0,
+          "height": 14.0,
+          "kind": "date"
+        }
+      ],
+      "original": [
+        {
+          "file": "date-inline-dated-original-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "77452049dca8c968871d1f6fc78d728073718ac61e2b4ae88903771c50e63a4b"
+        }
+      ],
+      "stamped": [
+        {
+          "file": "date-inline-dated-stamped-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "9ce30694407a79e70581045138dc66ff800ff8cb60e1c51fa214a7d27bdd6bbf"
+        }
+      ]
+    },
+    {
+      "name": "date-inline-datum",
+      "fixture": "golden/fixtures/date-inline-datum.pdf",
+      "inspection": {
+        "page_count": 1,
+        "page_sizes": [
+          [
+            595.0,
+            842.0
+          ]
+        ],
+        "fields": [
+          {
+            "name": "ClientSignature",
+            "page": 1,
+            "rect": [
+              72.0,
+              500.0,
+              272.0,
+              540.0
+            ]
+          }
+        ]
+      },
+      "placements": [
+        {
+          "page": 1,
+          "x": 72.0,
+          "y": 500.0,
+          "width": 200.0,
+          "height": 40.0,
+          "kind": "signature",
+          "field_name": "ClientSignature"
+        },
+        {
+          "page": 1,
+          "x": 120.0,
+          "y": 585.5,
+          "width": 140.0,
+          "height": 14.0,
+          "kind": "date"
+        }
+      ],
+      "placement_info": {
+        "guess": false,
+        "detected_signature_spots": 1,
+        "method": "form field",
+        "note": "Found 1 signature spot(s) by form field. Date goes in 1 detected date spot(s).",
+        "date_spots": 1
+      },
+      "stamp_placements": [
+        {
+          "page": 1,
+          "x": 72.0,
+          "y": 500.0,
+          "width": 200.0,
+          "height": 40.0,
+          "kind": "signature",
+          "field_name": "ClientSignature"
+        },
+        {
+          "page": 1,
+          "x": 120.0,
+          "y": 585.5,
+          "width": 140.0,
+          "height": 14.0,
+          "kind": "date"
+        }
+      ],
+      "original": [
+        {
+          "file": "date-inline-datum-original-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "0942212d83c4baed01edfd53d8979a354eb7b26b8dfc08244ef19ad05a93fc2a"
+        }
+      ],
+      "stamped": [
+        {
+          "file": "date-inline-datum-stamped-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "37d5ffe15f5798db5e7d875c9c3f2622849a9c599d5a02e367f03deb8b654725"
+        }
+      ]
+    },
+    {
+      "name": "date-inline-fecha",
+      "fixture": "golden/fixtures/date-inline-fecha.pdf",
+      "inspection": {
+        "page_count": 1,
+        "page_sizes": [
+          [
+            595.0,
+            842.0
+          ]
+        ],
+        "fields": [
+          {
+            "name": "ClientSignature",
+            "page": 1,
+            "rect": [
+              72.0,
+              500.0,
+              272.0,
+              540.0
+            ]
+          }
+        ]
+      },
+      "placements": [
+        {
+          "page": 1,
+          "x": 72.0,
+          "y": 500.0,
+          "width": 200.0,
+          "height": 40.0,
+          "kind": "signature",
+          "field_name": "ClientSignature"
+        },
+        {
+          "page": 1,
+          "x": 120.0,
+          "y": 585.5,
+          "width": 140.0,
+          "height": 14.0,
+          "kind": "date"
+        }
+      ],
+      "placement_info": {
+        "guess": false,
+        "detected_signature_spots": 1,
+        "method": "form field",
+        "note": "Found 1 signature spot(s) by form field. Date goes in 1 detected date spot(s).",
+        "date_spots": 1
+      },
+      "stamp_placements": [
+        {
+          "page": 1,
+          "x": 72.0,
+          "y": 500.0,
+          "width": 200.0,
+          "height": 40.0,
+          "kind": "signature",
+          "field_name": "ClientSignature"
+        },
+        {
+          "page": 1,
+          "x": 120.0,
+          "y": 585.5,
+          "width": 140.0,
+          "height": 14.0,
+          "kind": "date"
+        }
+      ],
+      "original": [
+        {
+          "file": "date-inline-fecha-original-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "9aece80f81aae961be202b33470e04ebc3e67925a97c8b53bf0e62104fa6db01"
+        }
+      ],
+      "stamped": [
+        {
+          "file": "date-inline-fecha-stamped-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "9964c5f524b1fd7e741689471c6a42368eccce4a8897026f835de73237df217d"
+        }
+      ]
+    },
+    {
+      "name": "english-contract",
+      "fixture": "golden/fixtures/english-contract.pdf",
+      "inspection": {
+        "page_count": 1,
+        "page_sizes": [
+          [
+            595.0,
+            842.0
+          ]
+        ],
+        "fields": []
+      },
+      "placements": [
+        {
+          "page": 1,
+          "x": 72.0,
+          "y": 594.5,
+          "width": 200.0,
+          "height": 44.5,
+          "kind": "signature"
+        },
+        {
+          "page": 1,
+          "x": 340.0,
+          "y": 625.5,
+          "width": 130.0,
+          "height": 14.0,
+          "kind": "date"
+        }
+      ],
+      "placement_info": {
+        "guess": false,
+        "detected_signature_spots": 1,
+        "method": "label",
+        "note": "Found 1 signature spot(s) by label ('Signature'). Date goes in 1 detected date spot(s).",
+        "date_spots": 1
+      },
+      "stamp_placements": [
+        {
+          "page": 1,
+          "x": 72.0,
+          "y": 594.5,
+          "width": 200.0,
+          "height": 44.5,
+          "kind": "signature"
+        },
+        {
+          "page": 1,
+          "x": 340.0,
+          "y": 625.5,
+          "width": 130.0,
+          "height": 14.0,
+          "kind": "date"
+        }
+      ],
+      "original": [
+        {
+          "file": "english-contract-original-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "7dea2321f712a86c28c465d210963640cb1febeabdb340a80b897b18bb643f2e"
+        }
+      ],
+      "stamped": [
+        {
+          "file": "english-contract-stamped-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "4ab2cb92b39038783a1d06caa8be0d2f3e7346d4bf47c529cd7f65dbef2c8058"
+        }
+      ]
+    },
+    {
+      "name": "form-fields",
+      "fixture": "golden/fixtures/form-fields.pdf",
+      "inspection": {
+        "page_count": 1,
+        "page_sizes": [
+          [
+            595.0,
+            842.0
+          ]
+        ],
+        "fields": [
+          {
+            "name": "ClientSignature",
+            "page": 1,
+            "rect": [
+              72.0,
+              600.0,
+              272.0,
+              640.0
+            ]
+          },
+          {
+            "name": "SignDate",
+            "page": 1,
+            "rect": [
+              350.0,
+              610.0,
+              470.0,
+              630.0
+            ]
+          }
+        ]
+      },
+      "placements": [
+        {
+          "page": 1,
+          "x": 72.0,
+          "y": 600.0,
+          "width": 200.0,
+          "height": 40.0,
+          "kind": "signature",
+          "field_name": "ClientSignature"
+        },
+        {
+          "page": 1,
+          "x": 350.0,
+          "y": 610.0,
+          "width": 120.0,
+          "height": 20.0,
+          "kind": "date",
+          "field_name": "SignDate"
+        }
+      ],
+      "placement_info": {
+        "guess": false,
+        "detected_signature_spots": 1,
+        "method": "form field",
+        "note": "Found 1 signature spot(s) by form field. Date goes in 1 detected date spot(s).",
+        "date_spots": 1
+      },
+      "stamp_placements": [
+        {
+          "page": 1,
+          "x": 72.0,
+          "y": 600.0,
+          "width": 200.0,
+          "height": 40.0,
+          "kind": "signature",
+          "field_name": "ClientSignature"
+        },
+        {
+          "page": 1,
+          "x": 350.0,
+          "y": 610.0,
+          "width": 120.0,
+          "height": 20.0,
+          "kind": "date",
+          "field_name": "SignDate"
+        }
+      ],
+      "original": [
+        {
+          "file": "form-fields-original-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "c939710bc4dfe5c2b9c3e349197f8512a59844e420c955ee473c9e1733c36cb7"
+        }
+      ],
+      "stamped": [
+        {
+          "file": "form-fields-stamped-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "a3c7b4888acf685f4a5cec15121d026b939abd2383977996b189138e2d76273f"
+        }
+      ]
+    },
+    {
+      "name": "hebrew-rtl",
+      "fixture": "golden/fixtures/hebrew-rtl.pdf",
+      "inspection": {
+        "page_count": 1,
+        "page_sizes": [
+          [
+            900.0,
+            792.0
+          ]
+        ],
+        "fields": []
+      },
+      "placements": [
+        {
+          "page": 1,
+          "x": 100.0,
+          "y": 254.5,
+          "width": 208.0,
+          "height": 44.5,
+          "kind": "signature"
+        },
+        {
+          "page": 1,
+          "x": 100.0,
+          "y": 365.5,
+          "width": 160.0,
+          "height": 14.0,
+          "kind": "date"
+        }
+      ],
+      "placement_info": {
+        "guess": false,
+        "detected_signature_spots": 1,
+        "method": "label",
+        "note": "Found 1 signature spot(s) by label ('חתימה'). Date goes in 1 detected date spot(s).",
+        "date_spots": 1
+      },
+      "stamp_placements": [
+        {
+          "page": 1,
+          "x": 100.0,
+          "y": 254.5,
+          "width": 208.0,
+          "height": 44.5,
+          "kind": "signature"
+        },
+        {
+          "page": 1,
+          "x": 100.0,
+          "y": 365.5,
+          "width": 160.0,
+          "height": 14.0,
+          "kind": "date"
+        }
+      ],
+      "original": [
+        {
+          "file": "hebrew-rtl-original-1.png",
+          "width": 700,
+          "height": 616,
+          "pixel_sha256": "868351b1ae9ec345845604b9dfb2bda0aa78689d4342c33a5a4019dbee32dab6"
+        }
+      ],
+      "stamped": [
+        {
+          "file": "hebrew-rtl-stamped-1.png",
+          "width": 700,
+          "height": 616,
+          "pixel_sha256": "f7f5a741b91a77a7573f6fc3a3322a87605a647d4b0d961ac20c03291b10a23e"
+        }
+      ]
+    },
+    {
+      "name": "id-protection",
+      "fixture": "golden/fixtures/id-protection.pdf",
+      "inspection": {
+        "page_count": 1,
+        "page_sizes": [
+          [
+            595.0,
+            842.0
+          ]
+        ],
+        "fields": []
+      },
+      "placements": [
+        {
+          "page": 1,
+          "x": 100.0,
+          "y": 404.5,
+          "width": 208.0,
+          "height": 44.5,
+          "kind": "signature"
+        }
+      ],
+      "placement_info": {
+        "guess": false,
+        "detected_signature_spots": 1,
+        "method": "label",
+        "note": "Found 1 signature spot(s) by label ('Signature').",
+        "date_spots": 0
+      },
+      "stamp_placements": [
+        {
+          "page": 1,
+          "x": 100.0,
+          "y": 404.5,
+          "width": 208.0,
+          "height": 44.5,
+          "kind": "signature"
+        }
+      ],
+      "original": [
+        {
+          "file": "id-protection-original-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "160963fe87ce41cff107ec80c12d56dbab73e2f879536f0429a80e12d9c08218"
+        }
+      ],
+      "stamped": [
+        {
+          "file": "id-protection-stamped-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "1122512de0f1b95da41d161eace39c96ee7f1927b0f8e3ae52664617d00679b6"
+        }
+      ]
+    },
+    {
+      "name": "initials",
+      "fixture": "golden/fixtures/initials.pdf",
+      "inspection": {
+        "page_count": 1,
+        "page_sizes": [
+          [
+            595.0,
+            842.0
+          ]
+        ],
+        "fields": []
+      },
+      "placements": [
+        {
+          "page": 1,
+          "x": 343.0,
+          "y": 710.0,
+          "width": 180.0,
+          "height": 60.0,
+          "kind": "signature"
+        }
+      ],
+      "placement_info": {
+        "guess": true,
+        "detected_signature_spots": 0,
+        "method": "guess",
+        "note": "No signature label, box or field was found, so the signature was placed at the bottom right of the last page. This is a GUESS: show the preview to the user and pass explicit placements if it is wrong.",
+        "date_spots": 0
+      },
+      "stamp_placements": [
+        {
+          "page": 1,
+          "x": 130.0,
+          "y": 570.0,
+          "width": 90.0,
+          "height": 28.0,
+          "kind": "initials"
+        }
+      ],
+      "original": [
+        {
+          "file": "initials-original-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "16d8d9b8361471ed89a361643294040d0f84cbc224e4b5d55ad2c381cefc054c"
+        }
+      ],
+      "stamped": [
+        {
+          "file": "initials-stamped-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "dd8922b77b58470cb3e28ca564df31c017fbe70baa00f0bccdcb8559562b6c0b"
+        }
+      ]
+    },
+    {
+      "name": "multi-page",
+      "fixture": "golden/fixtures/multi-page.pdf",
+      "inspection": {
+        "page_count": 2,
+        "page_sizes": [
+          [
+            595.0,
+            842.0
+          ],
+          [
+            595.0,
+            842.0
+          ]
+        ],
+        "fields": []
+      },
+      "placements": [
+        {
+          "page": 1,
+          "x": 72.0,
+          "y": 594.5,
+          "width": 200.0,
+          "height": 44.5,
+          "kind": "signature"
+        },
+        {
+          "page": 2,
+          "x": 72.0,
+          "y": 594.5,
+          "width": 200.0,
+          "height": 44.5,
+          "kind": "signature"
+        },
+        {
+          "page": 1,
+          "x": 340.0,
+          "y": 625.5,
+          "width": 130.0,
+          "height": 14.0,
+          "kind": "date"
+        },
+        {
+          "page": 2,
+          "x": 340.0,
+          "y": 625.5,
+          "width": 130.0,
+          "height": 14.0,
+          "kind": "date"
+        }
+      ],
+      "placement_info": {
+        "guess": false,
+        "detected_signature_spots": 2,
+        "method": "label",
+        "note": "Found 2 signature spot(s) by label ('Signature', 'Signature'). Date goes in 2 detected date spot(s).",
+        "date_spots": 2
+      },
+      "stamp_placements": [
+        {
+          "page": 1,
+          "x": 72.0,
+          "y": 594.5,
+          "width": 200.0,
+          "height": 44.5,
+          "kind": "signature"
+        },
+        {
+          "page": 2,
+          "x": 72.0,
+          "y": 594.5,
+          "width": 200.0,
+          "height": 44.5,
+          "kind": "signature"
+        },
+        {
+          "page": 1,
+          "x": 340.0,
+          "y": 625.5,
+          "width": 130.0,
+          "height": 14.0,
+          "kind": "date"
+        },
+        {
+          "page": 2,
+          "x": 340.0,
+          "y": 625.5,
+          "width": 130.0,
+          "height": 14.0,
+          "kind": "date"
+        }
+      ],
+      "original": [
+        {
+          "file": "multi-page-original-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "7dea2321f712a86c28c465d210963640cb1febeabdb340a80b897b18bb643f2e"
+        },
+        {
+          "file": "multi-page-original-2.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "7dea2321f712a86c28c465d210963640cb1febeabdb340a80b897b18bb643f2e"
+        }
+      ],
+      "stamped": [
+        {
+          "file": "multi-page-stamped-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "4ab2cb92b39038783a1d06caa8be0d2f3e7346d4bf47c529cd7f65dbef2c8058"
+        },
+        {
+          "file": "multi-page-stamped-2.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "4ab2cb92b39038783a1d06caa8be0d2f3e7346d4bf47c529cd7f65dbef2c8058"
+        }
+      ]
+    },
+    {
+      "name": "scanned-like",
+      "fixture": "golden/fixtures/scanned-like.pdf",
+      "inspection": {
+        "page_count": 2,
+        "page_sizes": [
+          [
+            595.0,
+            842.0
+          ],
+          [
+            595.0,
+            842.0
+          ]
+        ],
+        "fields": []
+      },
+      "placements": [
+        {
+          "page": 2,
+          "x": 343.0,
+          "y": 710.0,
+          "width": 180.0,
+          "height": 60.0,
+          "kind": "signature"
+        }
+      ],
+      "placement_info": {
+        "guess": true,
+        "detected_signature_spots": 0,
+        "method": "guess",
+        "note": "The PDF has no text layer (scanned?), so the signature was placed at the bottom right of the last page. This is a GUESS: show the preview to the user and pass explicit placements if it is wrong.",
+        "date_spots": 0
+      },
+      "stamp_placements": [
+        {
+          "page": 2,
+          "x": 343.0,
+          "y": 710.0,
+          "width": 180.0,
+          "height": 60.0,
+          "kind": "signature"
+        }
+      ],
+      "original": [
+        {
+          "file": "scanned-like-original-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "c939710bc4dfe5c2b9c3e349197f8512a59844e420c955ee473c9e1733c36cb7"
+        },
+        {
+          "file": "scanned-like-original-2.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "c939710bc4dfe5c2b9c3e349197f8512a59844e420c955ee473c9e1733c36cb7"
+        }
+      ],
+      "stamped": [
+        {
+          "file": "scanned-like-stamped-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "c939710bc4dfe5c2b9c3e349197f8512a59844e420c955ee473c9e1733c36cb7"
+        },
+        {
+          "file": "scanned-like-stamped-2.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "e44c630b85fc2425752a3ab08de44f60ee7553eb5a932a01c6d52dfcb5f83da7"
+        }
+      ]
+    },
+    {
+      "name": "two-column",
+      "fixture": "golden/fixtures/two-column.pdf",
+      "inspection": {
+        "page_count": 1,
+        "page_sizes": [
+          [
+            595.0,
+            842.0
+          ]
+        ],
+        "fields": []
+      },
+      "placements": [
+        {
+          "page": 1,
+          "x": 60.0,
+          "y": 654.5,
+          "width": 180.0,
+          "height": 44.5,
+          "kind": "signature"
+        },
+        {
+          "page": 1,
+          "x": 330.0,
+          "y": 654.5,
+          "width": 180.0,
+          "height": 44.5,
+          "kind": "signature"
+        }
+      ],
+      "placement_info": {
+        "guess": false,
+        "detected_signature_spots": 2,
+        "method": "label",
+        "note": "Found 2 signature spot(s) by label ('Signature', 'Signature').",
+        "date_spots": 0
+      },
+      "stamp_placements": [
+        {
+          "page": 1,
+          "x": 60.0,
+          "y": 654.5,
+          "width": 180.0,
+          "height": 44.5,
+          "kind": "signature"
+        },
+        {
+          "page": 1,
+          "x": 330.0,
+          "y": 654.5,
+          "width": 180.0,
+          "height": 44.5,
+          "kind": "signature"
+        }
+      ],
+      "original": [
+        {
+          "file": "two-column-original-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "d47092d5ff9781d1d2463ea83b9617bccb3ca8c88566754043442ad60ad105ce"
+        }
+      ],
+      "stamped": [
+        {
+          "file": "two-column-stamped-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "5afeaa1073478f98764b493241b1a6a472aed0828b1330d76cee4f6a7b8e7f1b"
+        }
+      ]
+    },
+    {
+      "name": "hello",
+      "fixture": "fixtures/hello.pdf",
+      "inspection": {
+        "page_count": 1,
+        "page_sizes": [
+          [
+            612.0,
+            792.0
+          ]
+        ],
+        "fields": []
+      },
+      "placements": [
+        {
+          "page": 1,
+          "x": 360.0,
+          "y": 660.0,
+          "width": 180.0,
+          "height": 60.0,
+          "kind": "signature"
+        }
+      ],
+      "placement_info": {
+        "guess": true,
+        "detected_signature_spots": 0,
+        "method": "guess",
+        "note": "No signature label, box or field was found, so the signature was placed at the bottom right of the last page. This is a GUESS: show the preview to the user and pass explicit placements if it is wrong.",
+        "date_spots": 0
+      },
+      "stamp_placements": [
+        {
+          "page": 1,
+          "x": 360.0,
+          "y": 660.0,
+          "width": 180.0,
+          "height": 60.0,
+          "kind": "signature"
+        }
+      ],
+      "original": [
+        {
+          "file": "hello-original-1.png",
+          "width": 700,
+          "height": 906,
+          "pixel_sha256": "644328faf54cc461add7da4f585f2023956b8c51bf9e90d3065e54a3f8b0309a"
+        }
+      ],
+      "stamped": [
+        {
+          "file": "hello-stamped-1.png",
+          "width": 700,
+          "height": 906,
+          "pixel_sha256": "916c6f6027a6bd66f9369807416cb29c80fa4aceefa2fe354f44943559522619"
+        }
+      ]
+    }
+  ],
+  "variants": [
+    {
+      "name": "proof-line",
+      "placements": [
+        {
+          "page": 1,
+          "x": 72,
+          "y": 300,
+          "width": 200,
+          "height": 60,
+          "kind": "signature",
+          "add_date": true,
+          "fill_document_date": false
+        }
+      ],
+      "options": {},
+      "no_image": false,
+      "image": "signature.png",
+      "stamped": [
+        {
+          "file": "proof-line-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "74be379a454dfec06a9b6a3ea9bacce70232ce8ed6e82f46c91de5ad6559d6da"
+        }
+      ]
+    },
+    {
+      "name": "signed-by",
+      "placements": [
+        {
+          "page": 1,
+          "x": 72,
+          "y": 300,
+          "width": 200,
+          "height": 60,
+          "kind": "signature"
+        }
+      ],
+      "options": {
+        "signed_by_line": true
+      },
+      "no_image": false,
+      "image": "signature.png",
+      "stamped": [
+        {
+          "file": "signed-by-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "01c28568b96885b4a15e7efefef369dc620e3e51694b0e60b764c6c2d508dba9"
+        }
+      ]
+    },
+    {
+      "name": "signed-by-proof-choice",
+      "placements": [
+        {
+          "page": 1,
+          "x": 72,
+          "y": 300,
+          "width": 200,
+          "height": 60,
+          "kind": "signature",
+          "add_date": true,
+          "fill_document_date": false
+        }
+      ],
+      "options": {
+        "signed_by_line": true,
+        "signer": {
+          "date_format": "MM/DD/YYYY",
+          "date_text": "11/27/2026"
+        }
+      },
+      "no_image": false,
+      "image": "signature.png",
+      "stamped": [
+        {
+          "file": "signed-by-proof-choice-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "89a2cc518da506d85311e746269b2106f1ae2af72ec9c2c74ca3712ca49cdb9d"
+        }
+      ]
+    },
+    {
+      "name": "auto-date",
+      "placements": [
+        {
+          "page": 1,
+          "x": 72,
+          "y": 580,
+          "width": 200,
+          "height": 60,
+          "kind": "signature",
+          "add_date": true,
+          "proof_line": false
+        }
+      ],
+      "options": {},
+      "no_image": false,
+      "image": "signature.png",
+      "stamped": [
+        {
+          "file": "auto-date-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "54b9fcba5dc0be8cce05613a74a411207fbcf92b14084e09e6a8df57fa670935"
+        }
+      ]
+    },
+    {
+      "name": "png-indexed",
+      "placements": [
+        {
+          "page": 1,
+          "x": 72,
+          "y": 300,
+          "width": 200,
+          "height": 60,
+          "kind": "signature"
+        }
+      ],
+      "options": {},
+      "no_image": false,
+      "image": "png-indexed.png",
+      "stamped": [
+        {
+          "file": "png-indexed-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "0660a40a1db5f07bec27fa016859446384e50c74e2657b2ca7502a240cc31c97"
+        }
+      ]
+    },
+    {
+      "name": "png-gray-alpha",
+      "placements": [
+        {
+          "page": 1,
+          "x": 72,
+          "y": 300,
+          "width": 200,
+          "height": 60,
+          "kind": "signature"
+        }
+      ],
+      "options": {},
+      "no_image": false,
+      "image": "png-gray-alpha.png",
+      "stamped": [
+        {
+          "file": "png-gray-alpha-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "42a41df7808114eec08a1f59b1d9916a5dd3cb04ed7363facbf80e4c969e8355"
+        }
+      ]
+    },
+    {
+      "name": "png-rgb-white",
+      "placements": [
+        {
+          "page": 1,
+          "x": 72,
+          "y": 300,
+          "width": 200,
+          "height": 60,
+          "kind": "signature"
+        }
+      ],
+      "options": {},
+      "no_image": false,
+      "image": "png-rgb-white.png",
+      "stamped": [
+        {
+          "file": "png-rgb-white-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "e8a1e351285357b03674c7d2dbb4fa78863ecb61e22a1b1dd8c8b0a64f2a5068"
+        }
+      ]
+    },
+    {
+      "name": "png-low-alpha",
+      "placements": [
+        {
+          "page": 1,
+          "x": 72,
+          "y": 300,
+          "width": 200,
+          "height": 60,
+          "kind": "signature"
+        }
+      ],
+      "options": {},
+      "no_image": false,
+      "image": "png-low-alpha.png",
+      "stamped": [
+        {
+          "file": "png-low-alpha-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "7e17446ade8ab5d1d48c2f7cacc1ad211e8b239a0b6102442403566e2eb84bd6"
+        }
+      ]
+    },
+    {
+      "name": "typed-name",
+      "placements": [
+        {
+          "page": 1,
+          "x": 72,
+          "y": 300,
+          "width": 200,
+          "height": 60,
+          "kind": "signature"
+        }
+      ],
+      "options": {},
+      "no_image": false,
+      "image": "typed-name.png",
+      "stamped": [
+        {
+          "file": "typed-name-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "7d791eb5e7544b41d35b8b9a71d6ea0e2d8166ee64ca87c718ac2323d56ce1e6"
+        }
+      ]
+    },
+    {
+      "name": "typed-hebrew",
+      "placements": [
+        {
+          "page": 1,
+          "x": 72,
+          "y": 300,
+          "width": 200,
+          "height": 60,
+          "kind": "signature"
+        }
+      ],
+      "options": {},
+      "no_image": false,
+      "image": "typed-hebrew.png",
+      "stamped": [
+        {
+          "file": "typed-hebrew-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "407a1c19b969c3e3c4c1446234393fe101ffa3c1840a9dfaedbd88a99241d64d"
+        }
+      ]
+    },
+    {
+      "name": "initials-text",
+      "placements": [
+        {
+          "page": 1,
+          "x": 72,
+          "y": 300,
+          "width": 200,
+          "height": 60,
+          "kind": "initials"
+        }
+      ],
+      "options": {},
+      "no_image": true,
+      "image": "signature.png",
+      "stamped": [
+        {
+          "file": "initials-text-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "7a121c5c640002b405b7af6e6d818db19db21442e6a533eba962253a015368c9"
+        }
+      ]
+    },
+    {
+      "name": "blue-initials",
+      "placements": [
+        {
+          "page": 1,
+          "x": 72,
+          "y": 300,
+          "width": 200,
+          "height": 60,
+          "kind": "initials"
+        }
+      ],
+      "options": {
+        "appearance": {
+          "version": 1,
+          "ink_color": "blue",
+          "pen_thickness": "bold"
+        }
+      },
+      "no_image": true,
+      "image": "signature.png",
+      "stamped": [
+        {
+          "file": "blue-initials-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "10bc82a7f31667b31ceac0b0589cb4abb07acf95d4ece6dfa13a2992c28cde2f"
+        }
+      ]
+    },
+    {
+      "name": "date-us",
+      "placements": [
+        {
+          "page": 1,
+          "x": 72,
+          "y": 300,
+          "width": 200,
+          "height": 60,
+          "kind": "date",
+          "date_format": "MM/DD/YYYY"
+        }
+      ],
+      "options": {},
+      "no_image": false,
+      "image": "signature.png",
+      "stamped": [
+        {
+          "file": "date-us-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "a1bc34625bc03c5916a8d984f7487e15fe846ae09f5a7538da2d227e967d3d90"
+        }
+      ]
+    },
+    {
+      "name": "date-iso",
+      "placements": [
+        {
+          "page": 1,
+          "x": 72,
+          "y": 300,
+          "width": 200,
+          "height": 60,
+          "kind": "date",
+          "date_format": "YYYY-MM-DD"
+        }
+      ],
+      "options": {},
+      "no_image": false,
+      "image": "signature.png",
+      "stamped": [
+        {
+          "file": "date-iso-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "a1f388bddd12f6cbef0ad1719576bcb74c44b473bf7bfeed7c57b97b183b71f1"
+        }
+      ]
+    },
+    {
+      "name": "date-zone",
+      "placements": [
+        {
+          "page": 1,
+          "x": 72,
+          "y": 300,
+          "width": 200,
+          "height": 60,
+          "kind": "signature",
+          "add_date": true,
+          "fill_document_date": false
+        }
+      ],
+      "options": {
+        "signer": {
+          "timezone": "America/New_York"
+        }
+      },
+      "no_image": false,
+      "image": "signature.png",
+      "stamped": [
+        {
+          "file": "date-zone-1.png",
+          "width": 700,
+          "height": 991,
+          "pixel_sha256": "a91e0af8d1e2773c98dfe41a06aea1946a656dc262b2f73d2ce5edc79e7a4150"
+        }
+      ]
+    }
+  ]
+}

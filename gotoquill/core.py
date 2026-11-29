@@ -188,9 +188,10 @@ class Service:
             out = pdf.stamp(original, d["placements"], sig, _parse(d["audit"]["signed_at"]),
                             d["audit"].get("signer_name"), rid,
                             {"timezone": d["audit"].get("signer_timezone"), "locale": d["audit"].get("signer_locale"),
-                             "utc_offset_minutes": d["audit"].get("signer_utc_offset_minutes"),
-                             "date_format": d["audit"].get("date_format"), "date_text": d["audit"].get("date_text")},
-                            signed_by_line=bool(d["audit"].get("signed_by_line")))
+                             "utc_offset_minutes": d["audit"].get("signer_utc_offset_minutes"), "date_format": d["audit"].get("date_format"), "date_text": d["audit"].get("date_text")},
+                            signed_by_line=bool(d["audit"].get("signed_by_line")),
+                            initials_png=self._doc_path(rid, "initials.png").read_bytes() if self._doc_path(rid, "initials.png").exists() else (sig if "appearance" not in d["audit"] else None),
+                            appearance=d["audit"].get("appearance"))
             signed_p.write_bytes(out)
         if needs_stamp or d["status"] == "signed":
             d["audit"]["signed_sha256"] = pdf.sha256(signed_p.read_bytes())
@@ -256,8 +257,7 @@ class Service:
                decline_reason: str | None = None, use_saved: str | None = None, save_as: str | None = None,
                vault_nonce: str | None = None, ip: str | None = None, user_agent: str | None = None,
                signer_timezone: str | None = None, signer_utc_offset: int | None = None,
-               signer_locale: str | None = None, signed_by_line: bool = False,
-               date_format: str | None = None, date_text: str | None = None, include_pdf: bool = False) -> dict:
+               signer_locale: str | None = None, signed_by_line: bool = False, initials_png_base64: str | None = None, appearance: dict | None = None, date_format: str | None = None, date_text: str | None = None, include_pdf: bool = False) -> dict:
         with _lock:
             d = self._by_sign_token(token)
             if d["status"] != "pending":
@@ -289,6 +289,12 @@ class Service:
                 png = _decode_png(signature_png_base64 or "", self.s.max_signature_bytes)
                 method = method if method in ("drawn", "typed") else "drawn"
                 source = f"newly {method}"
+            from .appearance import read_appearance
+            try:
+                appearance = read_appearance(appearance)
+            except ValueError as e:
+                raise SignError(str(e)) from e
+            initials = _decode_png(initials_png_base64, self.s.max_signature_bytes) if initials_png_base64 else None
             saved_meta = None
             if save_as and not use_saved:
                 self._check_nonce(token, vault_nonce)
@@ -297,6 +303,10 @@ class Service:
                 except vault.VaultError as e:
                     raise SignError(f"could not save signature: {e}") from e
             name = (signer_name or typed_name or d["signer_name"] or "").strip()[:200] or None
+            if initials:
+                self._doc_path(d["id"], "initials.png").write_bytes(initials)
+            else:
+                self._doc_path(d["id"], "initials.png").unlink(missing_ok=True)
             self._doc_path(d["id"], "sig.png").write_bytes(png)
             d["status"] = "signed"
             d["audit"] = {
@@ -304,6 +314,7 @@ class Service:
                 **_sctx(signer_timezone, signer_utc_offset, signer_locale), **date_choice,
                 "signed_at": _iso(now), "delivery": d.get("delivery"), "ip": ip, "user_agent": (user_agent or "")[:500],
                 "method": "saved" if use_saved else method,
+                "appearance": appearance, "initials_sha256": pdf.sha256(initials) if initials else None,
                 "signature_source": source, "saved_signature_reused": bool(use_saved),
                 "saved_signature_name": use_saved or None,
                 "saved_for_next_time": bool(saved_meta),
@@ -316,7 +327,8 @@ class Service:
                 # Return the PDF in this response before the one-request server closes.
                 out = pdf.stamp(self._doc_path(d["id"], "pdf").read_bytes(), d["placements"], png, now, name, d["id"],
                                 {"timezone": signer_timezone, "utc_offset_minutes": signer_utc_offset,
-                                 "locale": signer_locale, **date_choice}, signed_by_line=bool(signed_by_line))
+                                 "locale": signer_locale, **date_choice}, signed_by_line=bool(signed_by_line),
+                                initials_png=initials, appearance=appearance)
                 self._doc_path(d["id"], "signed.pdf").write_bytes(out)
                 result["signed_pdf_base64"] = base64.b64encode(out).decode()
             self._save(d)

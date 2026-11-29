@@ -23,10 +23,16 @@ def select(paths, *, full=False):
         name = path.rsplit('/', 1)[-1]
         if path.startswith(('.github/workflows/', '.github/actions/', '.github/scripts/', 'packages/conformance/', 'tests/fixtures/')) or name in ('uv.lock', 'package-lock.json', 'pyproject.toml', 'conftest.py') or fnmatch.fnmatchcase(name, 'requirements*.txt') or (path in ('tests/pdfmake.py', 'package.json')):
             all_areas()
+        elif (path.startswith(('tests/parity/', 'tests/e2e/mcp_apps_host/', 'gotoquill/static/'))
+              or path in ('tests/test_local_only_guard.py', 'tests/local-only-policy.json')):
+            selected.update(('python', 'ts'))
         elif path.startswith(('web/', 'schemas/')):
             selected.update(('python', 'ts'))
         elif path.startswith(('gotoquill/', 'tests/')) or path in ('.python-version', 'pytest.ini', 'setup.cfg', 'tox.ini'):
-            selected.add('python')
+            selected.update(('python', 'ts'))
+        elif path.startswith(('packages/engine/', 'scripts/ts-goldens/')):
+            selected.update(('python', 'ts', 'contracts'))
+            contracts.add('notices')
         elif path.startswith('packages/ts/'):
             selected.add('ts')
         elif path in ('README.md', 'DISCLAIMER.md', 'THIRD_PARTY_NOTICES.md', 'CLA.md', 'TRADEMARK.md') or ('/' not in path and name.startswith(('LICENSE', 'NOTICE'))):

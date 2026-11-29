@@ -63,6 +63,46 @@ def test_ltr_label_line_above_and_multiple_spots_selection():
         pl.plan(data, None, spots=[9])
 
 
+def test_ltr_signature_caption_above_rule_uses_rule_without_covering_caption():
+    doc = Doc()
+    for _ in range(12):
+        page = doc.new_page()
+        page.insert_text((40, 700), "Tenant signature:", fontsize=12)
+        page.draw_line((40, 730), (290, 730))
+    placements, info = pl.plan(_bytes(doc), None)
+    assert not info["guess"] and len(placements) == 12
+    for number, spot in enumerate(placements, 1):
+        assert spot["page"] == number and spot["source"] == "label"
+        assert spot["x"] == 40 and spot["width"] == 220
+        assert spot["y"] > 700
+        assert 728 <= spot["y"] + spot["height"] <= 730
+
+
+@pytest.mark.parametrize("inline", ["drawn", "underscores", "attached", "wide_gap"])
+@pytest.mark.parametrize("below_first", [True, False])
+def test_ltr_inline_blank_prevents_using_rule_below_caption(inline, below_first):
+    doc = Doc(); page = doc.new_page()
+    label = "Signature:" + ("____________________" if inline == "attached" else "")
+    page.insert_text((40, 700), label, fontsize=12, fontname="Courier")
+    if below_first:
+        page.draw_line((40, 704), (290, 704))
+    if inline == "drawn":
+        page.draw_line((160, 706), (380, 706))
+    elif inline in ("underscores", "wide_gap"):
+        page.insert_text((180 if inline == "wide_gap" else 160, 700),
+                         "____________________", fontsize=12, fontname="Courier")
+    if not below_first:
+        page.draw_line((40, 704), (290, 704))
+    placements, info = pl.plan(_bytes(doc), None)
+    assert not info["guess"] and len(placements) == 1
+    spot = placements[0]
+    assert spot["x"] > 100  # The overlapping rule starts at 40.
+    if inline in ("drawn", "underscores"):
+        assert spot["x"] == 160 and spot["target"] == "line"
+    elif inline == "wide_gap":
+        assert spot["target"] == "blank"  # Too far for inline matching, still not a caption.
+
+
 def test_acroform_signature_and_date_fields():
     doc = Doc(); page = doc.new_page()
     for name, r in (("ClientSignature", (72, 600, 272, 640)), ("SignDate", (350, 610, 470, 630))):

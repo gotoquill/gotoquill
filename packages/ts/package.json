@@ -1,47 +1,69 @@
 {
   "name": "gotoquill",
-  "version": "0.1.0-draft",
-  "description": "Gotoquill: AI agents request a human signature on a PDF (TypeScript / MCP).",
+  "version": "0.4.0",
+  "description": "Human-confirmed PDF signing for local MCP clients. Runs entirely on your machine.",
   "type": "module",
   "license": "Apache-2.0",
   "bin": {
-    "gotoquill": "./dist/cli.js"
-  },
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    },
-    "./mcp": {
-      "types": "./dist/mcp-stdio.d.ts",
-      "import": "./dist/mcp-stdio.js"
-    }
+    "gotoquill": "dist/gotoquill.mjs"
   },
   "files": [
-    "dist",
+    "dist/gotoquill.mjs",
+    "dist/gotoquill.bundle.mjs",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "test": "node --import tsx --test test/**/*.test.ts",
-    "mcp": "node dist/mcp-stdio.js"
+    "build": "tsc -p tsconfig.json && node scripts/copy-assets.mjs",
+    "test": "node --import tsx --test test/*.test.ts",
+    "mcp": "node dist/mcp-stdio.js",
+    "check:assets": "node scripts/copy-assets.mjs --check",
+    "bundle": "npm run build && node scripts/bundle.mjs",
+    "test:bundle": "node --import tsx --test test/bundle.test.ts",
+    "prepublishOnly": "npm run bundle && npm test && uv run --project ../.. pytest ../../tests/test_local_only_guard.py -q"
   },
   "engines": {
     "node": ">=20"
   },
-  "dependencies": {
+  "devDependencies": {
+    "@embedpdf/pdfium": "^2.15.1",
+    "@gotoquill/engine": "file:../engine",
+    "@jsquash/jpeg": "^1.6.0",
+    "@jsquash/webp": "^1.5.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@pdf-lib/upng": "^1.0.1",
+    "@types/emscripten": "^1.41.6",
+    "@types/node": "^22.10.0",
+    "@types/pngjs": "^6.0.5",
+    "@types/qrcode": "^1.5.6",
+    "esbuild": "^0.28.2",
     "pdf-lib": "^1.17.1",
+    "pngjs": "^7.0.0",
+    "qrcode": "^1.5.4",
+    "sharp": "^0.35.6",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
     "zod": "^4.6.7"
   },
-  "devDependencies": {
-    "@types/node": "^22.10.0",
-    "tsx": "^4.19.2",
-    "typescript": "^5.7.2"
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gotoquill/gotoquill.git",
+    "directory": "packages/ts"
   },
-  "private": true
+  "homepage": "https://gotoquill.com",
+  "bugs": {
+    "url": "https://github.com/gotoquill/gotoquill/issues"
+  },
+  "keywords": [
+    "mcp",
+    "pdf",
+    "signature",
+    "local",
+    "human-consent"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "mcpName": "io.github.gotoquill/gotoquill"
 }

@@ -2,7 +2,13 @@
  * AES-256-GCM sealed-link crypto. Wire format matches Python gotoquill.relay:
  * blob = iv(12) || ciphertext||tag; AAD = "gotoquill/sealed/v1|{kind}|{topic}".
  */
-import { createCipheriv, createDecipheriv, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import {
+  createCipheriv,
+  createDecipheriv,
+  createHmac,
+  randomBytes,
+  timingSafeEqual,
+} from "node:crypto";
 
 export function aad(kind: string, topic: string): Buffer {
   return Buffer.from(`gotoquill/sealed/v1|${kind}|${topic}`, "utf8");
@@ -46,7 +52,16 @@ export function proofMessage(
   signerName: string,
   clientTs: string,
 ): string {
-  return ["gotoquill/v1", rid, docSha, sigSha, method || "", typedName || "", signerName || "", clientTs || ""].join("|");
+  return [
+    "gotoquill/v1",
+    rid,
+    docSha,
+    sigSha,
+    method || "",
+    typedName || "",
+    signerName || "",
+    clientTs || "",
+  ].join("|");
 }
 
 export function hmacSha256Hex(key: Buffer, message: string): string {
@@ -74,4 +89,55 @@ export function newTopic(): string {
 
 export function newRequestId(): string {
   return "req_" + randomBytes(8).toString("hex");
+}
+/** Stable recursive serialization for signing intent. */
+export function canonicalJson(value: unknown): string {
+  if (Array.isArray(value))
+    return "[" + value.map(canonicalJson).join(",") + "]";
+  if (value && typeof value === "object")
+    return (
+      "{" +
+      Object.keys(value)
+        .sort()
+        .filter((k) => (value as Record<string, unknown>)[k] !== undefined)
+        .map(
+          (k) =>
+            JSON.stringify(k) +
+            ":" +
+            canonicalJson((value as Record<string, unknown>)[k]),
+        )
+        .join(",") +
+      "}"
+    );
+  return JSON.stringify(value) ?? "null";
+}
+
+/** v3 binds appearance and independent initials in addition to the v2 intent. */
+export function proofMessageV3(
+  rid: string,
+  docSha: string,
+  sigSha: string,
+  initialsSha: string,
+  obj: Record<string, unknown>,
+  placements: unknown[],
+  consentText: string,
+): string {
+  return canonicalJson([
+    "gotoquill/v3",
+    rid,
+    docSha,
+    obj.decision || "sign",
+    sigSha,
+    initialsSha,
+    obj.method || "",
+    obj.typed_name || "",
+    obj.signer_name || "",
+    obj.client_timestamp || "",
+    obj.consent === true,
+    consentText,
+    placements,
+    obj.decline_reason || "",
+    obj.appearance ?? null,
+    obj.initials_text || "",
+  ]);
 }

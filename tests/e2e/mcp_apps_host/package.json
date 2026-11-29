@@ -1,0 +1,12 @@
+{
+  "name": "gotoquill-local-mcp-apps-host-test",
+  "private": true,
+  "type": "module",
+  "scripts": {"test": "node --test host.test.mjs",
+    "test:full": "GOTOQUILL_APPBRIDGE_FULL=1 node --test host.test.mjs"},
+  "devDependencies": {
+    "@modelcontextprotocol/ext-apps": "2.0.4",
+    "esbuild": "0.28.2",
+    "playwright": "1.64.1"
+  }
+}

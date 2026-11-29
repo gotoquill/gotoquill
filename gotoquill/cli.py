@@ -18,6 +18,19 @@ def _hdrs(a) -> dict | None:
 
 
 def main(argv: list[str] | None = None) -> None:
+    from ._engine import EngineError, dispatch
+    args = sys.argv[1:] if argv is None else argv
+    try:
+        code = dispatch(args)
+    except EngineError as error:
+        print(f"gotoquill: {error}", file=sys.stderr)
+        raise SystemExit(2) from error
+    if code is not None:
+        raise SystemExit(code)
+    _python_main(args)
+
+
+def _python_main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(prog="gotoquill", description="Get a human signature on a local PDF.")
     sub = ap.add_subparsers(dest="cmd")
     mcp_p = sub.add_parser("mcp", help="run the MCP server (stdio by default; --http for remote)")

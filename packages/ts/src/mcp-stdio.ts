@@ -1,150 +1,178 @@
 #!/usr/bin/env node
-/**
- * Local stdio MCP server for gotoquill (TypeScript).
- */
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { z } from "zod";
-import { TOOL_ANNOTATIONS } from "./annotations.js";
-import { callTool } from "./tools.js";
-
-const INSTRUCTIONS =
-  "Human confirmation required: never claim a document is signed unless the human used the signing UI (or sealed link) and explicitly consented. Do not forge signatures. gotoquill is not legal advice.\n\n" +
-  "1) request_signature(pdf_path=...) returns request_id and sign_url; send sign_url to the user. " +
-  "2) In the SAME turn call wait_for_signature(request_id=...) and repeat while status is pending. " +
-  "3) When completed, give the user signed_pdf_path / signed_pdf_base64. Every result has a 'next' field: do exactly what it says.";
-
-function ann(name: string) {
-  return TOOL_ANNOTATIONS[name];
+import {
+  ListToolsRequestSchema,
+  CallToolRequestSchema,
+  ListResourcesRequestSchema,
+  ReadResourceRequestSchema,
+  ListResourceTemplatesRequestSchema,
+  ListPromptsRequestSchema,
+  GetPromptRequestSchema,
+  SubscribeRequestSchema,
+  UnsubscribeRequestSchema,
+} from "@modelcontextprotocol/sdk/types.js";
+import contract from "./mcp-contract.json" with { type: "json" };
+import {
+  callTool,
+  context,
+  recentRequests,
+  getSignatureStatus,
+} from "./tools.js";
+import { signingPage } from "./assets.js";
+import { shutdown } from "./local.js";
+export async function main() {
+  const server = new Server(
+    { name: "gotoquill", version: "0.4.0" },
+    {
+      instructions: contract.instructions,
+      capabilities: {
+        tools: {},
+        resources: { subscribe: true },
+        prompts: {},
+        logging: {},
+      },
+    },
+  );
+  const watched = new Map<string, string>(),
+    subscriptions = new Set<string>();
+  server.setRequestHandler(ListToolsRequestSchema, async () => ({
+    tools: contract.tools as any,
+  }));
+  server.setRequestHandler(CallToolRequestSchema, async (req, extra) => {
+    const caps = server.getClientCapabilities() as any;
+    context.ui = [caps?.extensions, caps?.experimental].some(
+      (c) => c && Object.hasOwn(c, "io.modelcontextprotocol/ui"),
+    );
+    const r = await callTool(req.params.name, req.params.arguments || {}, {
+      signal: extra.signal,
+      progress: async (elapsed, total) => {
+        const token = req.params._meta?.progressToken;
+        if (token !== undefined) await extra.sendNotification({
+          method: "notifications/progress",
+          params: { progressToken: token, progress: elapsed, total,
+            message: `waiting for the signer (${Math.floor(elapsed)}s of ${Math.floor(total)}s)` },
+        });
+        await server.sendLoggingMessage({ level: "info", logger: "gotoquill",
+          data: `gotoquill: request still pending after ${Math.floor(elapsed)}s` });
+      },
+    });
+    const result: any = {
+      content: [{ type: "text", text: JSON.stringify(r) }],
+      isError: "error" in r,
+    };
+    if (!req.params.name.startsWith("ui_")) result.structuredContent = r;
+    if (JSON.stringify(result).length >= 120000)
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify({
+              error:
+                "Signing view result is too large. Use delivery='file' for this document.",
+              code: 400,
+            }),
+          },
+        ],
+        isError: true,
+      };
+    return result;
+  });
+  server.setRequestHandler(ListResourcesRequestSchema, async () => ({
+    resources: contract.resources as any,
+  }));
+  server.setRequestHandler(ListResourceTemplatesRequestSchema, async () => ({
+    resourceTemplates: [
+      {
+        uriTemplate: "gotoquill://requests/{request_id}",
+        name: "gotoquill request status",
+        description: "Live status of a signing request. Updated (notifications/resources/updated) when the human signs, declines, or it expires.",
+        mimeType: "application/json",
+      },
+    ],
+  }));
+  server.setRequestHandler(ReadResourceRequestSchema, async (req) => {
+    const uri = req.params.uri;
+    if (
+      ["ui://gotoquill/sign-v2.html", "ui://gotoquill/sign.html"].includes(uri)
+    )
+      return {
+        contents: [
+          {
+            uri,
+            mimeType: "text/html;profile=mcp-app",
+            text: signingPage("mcp-app"),
+            _meta: contract.resources.find((r) => r.uri === uri)?._meta,
+          },
+        ],
+      };
+    if (uri === "gotoquill://help")
+      return {
+        contents: [{ uri, mimeType: "text/plain", text: contract.help }],
+      };
+    if (uri.startsWith("gotoquill://requests/"))
+      return {
+        contents: [
+          {
+            uri,
+            mimeType: "application/json",
+            text: JSON.stringify(
+              await getSignatureStatus(uri.split("/").at(-1)!),
+            ),
+          },
+        ],
+      };
+    throw new Error("Resource not found");
+  });
+  server.setRequestHandler(ListPromptsRequestSchema, async () => ({
+    prompts: contract.prompts as any,
+  }));
+  server.setRequestHandler(GetPromptRequestSchema, async (req) => {
+    if (req.params.name !== "try_gotoquill") throw new Error("Unknown prompt");
+    return contract.prompt as any;
+  });
+  server.setRequestHandler(SubscribeRequestSchema, async (req) => {
+    subscriptions.add(req.params.uri);
+    return {};
+  });
+  server.setRequestHandler(UnsubscribeRequestSchema, async (req) => {
+    subscriptions.delete(req.params.uri);
+    return {};
+  });
+  const polling = new Set<string>();
+  const watcherAbort = new AbortController();
+  const timer = setInterval(() => {
+    for (const rid of recentRequests()) {
+      const old = watched.get(rid);
+      if (polling.has(rid) || (old && old !== "pending")) continue;
+      polling.add(rid);
+      // Each mailbox has its own poll. A slow relay cannot stall other requests.
+      void getSignatureStatus(rid, 0, { signal: watcherAbort.signal }).then(async (r) => {
+        if (!r.status || watcherAbort.signal.aborted) return;
+        watched.set(rid, String(r.status));
+        if (r.status !== "pending" && r.status !== old) {
+          await server.sendResourceUpdated({ uri: "gotoquill://requests/" + rid });
+          await server.sendLoggingMessage({
+            level: "notice", logger: "gotoquill",
+            data: { request_id: rid, status: r.status, signed_pdf_path: r.signed_pdf_path },
+          });
+        }
+      }).catch(() => {}).finally(() => polling.delete(rid));
+    }
+  }, 1000);
+  timer.unref();
+  server.onclose = () => {
+    watcherAbort.abort();
+    clearInterval(timer);
+    shutdown();
+  };
+  await server.connect(new StdioServerTransport());
+  process.once("SIGTERM", () => {
+    shutdown();
+    process.exit(0);
+  });
+  process.once("SIGINT", () => {
+    shutdown();
+    process.exit(0);
+  });
 }
-
-function textResult(obj: unknown) {
-  return { content: [{ type: "text" as const, text: JSON.stringify(obj, null, 2) }] };
-}
-
-const placementSchema = z
-  .object({
-    kind: z.enum(["signature", "initials", "date"]).optional(),
-    page: z.number().int().optional(),
-    x: z.number().optional(),
-    y: z.number().optional(),
-    width: z.number().optional(),
-    height: z.number().optional(),
-    field_name: z.string().optional(),
-    add_date: z.boolean().optional(),
-  })
-  .passthrough();
-
-async function main() {
-  const server = new McpServer({ name: "gotoquill", version: "0.1.0-draft" }, { instructions: INSTRUCTIONS });
-
-  server.registerTool(
-    "request_signature",
-    {
-      title: ann("request_signature")?.title,
-      description:
-        "Ask a human to sign a PDF. Default delivery=link returns an end-to-end encrypted sign_url. " +
-        "Send the link, then wait_for_signature in the same turn until completed.",
-      inputSchema: {
-        pdf_path: z.string().optional().describe("Path to the PDF on this computer"),
-        pdf_base64: z.string().optional().describe("PDF as base64 (cloud / remote)"),
-        pdf_url: z.string().optional().describe("http(s) URL to fetch the PDF"),
-        output_path: z.string().optional(),
-        signer_name: z.string().optional(),
-        document_name: z.string().optional(),
-        placements: z.array(placementSchema).optional(),
-        add_date: z.boolean().optional(),
-        date_format: z.enum(["DD/MM/YYYY", "MM/DD/YYYY", "YYYY-MM-DD"]).optional(),
-        message: z.string().optional(),
-        expires_in_minutes: z.number().int().optional(),
-        delivery: z.string().optional(),
-        return_to: z.string().optional(),
-        wait_seconds: z.number().optional(),
-      },
-      annotations: ann("request_signature"),
-    },
-    async (args) => textResult(await callTool("request_signature", args as Record<string, unknown>)),
-  );
-
-  server.registerTool(
-    "get_signature_status",
-    {
-      title: ann("get_signature_status")?.title,
-      description: "Get status of a signature request; optional wait_seconds (max 600).",
-      inputSchema: {
-        request_id: z.string(),
-        wait_seconds: z.number().optional(),
-      },
-      annotations: ann("get_signature_status"),
-    },
-    async (args) => textResult(await callTool("get_signature_status", args as Record<string, unknown>)),
-  );
-
-  server.registerTool(
-    "wait_for_signature",
-    {
-      title: ann("wait_for_signature")?.title,
-      description: "Block up to wait_seconds (max 600) until the request is final.",
-      inputSchema: {
-        request_id: z.string(),
-        wait_seconds: z.number().optional(),
-      },
-      annotations: ann("wait_for_signature"),
-    },
-    async (args) => textResult(await callTool("wait_for_signature", args as Record<string, unknown>)),
-  );
-
-  server.registerTool(
-    "cancel_request",
-    {
-      title: ann("cancel_request")?.title,
-      description: "Cancel a pending signature request.",
-      inputSchema: { request_id: z.string() },
-      annotations: ann("cancel_request"),
-    },
-    async (args) => textResult(await callTool("cancel_request", args as Record<string, unknown>)),
-  );
-
-  server.registerTool(
-    "apply_signature_response",
-    {
-      title: ann("apply_signature_response")?.title,
-      description: "Apply an offline signature response JSON to a pending request.",
-      inputSchema: {
-        request_id: z.string(),
-        response_path: z.string().optional(),
-        response_text: z.string().optional(),
-        output_path: z.string().optional(),
-      },
-      annotations: ann("apply_signature_response"),
-    },
-    async (args) => textResult(await callTool("apply_signature_response", args as Record<string, unknown>)),
-  );
-
-  server.registerTool(
-    "sign_pdf",
-    {
-      title: ann("sign_pdf")?.title,
-      description: "Request a signature and wait until the human finishes (or timeout).",
-      inputSchema: {
-        pdf_path: z.string().optional(),
-        pdf_base64: z.string().optional(),
-        timeout: z.number().optional(),
-        signer_name: z.string().optional(),
-        placements: z.array(placementSchema).optional(),
-        add_date: z.boolean().optional(),
-        date_format: z.enum(["DD/MM/YYYY", "MM/DD/YYYY", "YYYY-MM-DD"]).optional(),
-      },
-      annotations: ann("sign_pdf"),
-    },
-    async (args) => textResult(await callTool("sign_pdf", args as Record<string, unknown>)),
-  );
-
-  const transport = new StdioServerTransport();
-  await server.connect(transport);
-}
-
-main().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});

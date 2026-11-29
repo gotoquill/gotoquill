@@ -1,0 +1,111 @@
+{
+  "network_lines": {
+    "gotoquill/static/offline.html": [
+      "const pdfjs = await import(url); URL.revokeObjectURL(url);",
+      "const key=n=>lib.PDFName.of(n), lookup=(node,n)=>doc.context.lookup(node.get(key(n)));",
+      "const af=lookup(doc.catalog,'AcroForm');",
+      "let node=doc.context.lookup(annots.get(i));",
+      "const r=lookup(node,'Rect').asArray().map(n=>n.asNumber());",
+      "const name=lookup(parent,'T');if(name)parts.unshift(name.decodeText());",
+      "parent=lookup(parent,'Parent');",
+      "const parent=lookup(node,'Parent'), container=parent?lookup(parent,'Kids'):af&&lookup(af,'Fields');",
+      "for(let j=container.size()-1;j>=0;j--)if(doc.context.lookup(container.get(j))===node){container.remove(j);break;}"
+    ],
+    "gotoquill/static/save.html": [
+      "fetch(download.href, {cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer'})"
+    ],
+    "gotoquill/static/sign.html": [
+      "delSaved = name => fetch(base + '/saved/delete', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({vault_nonce: nonce, name})})",
+      "send = body => fetch(base + '/submit', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)})",
+      "fetch(base + '/info').then(r => r.json().then(j => [r.ok, j])).then(([ok, j]) => render(ok, j, p => base + '/page/' + p + '.png'))"
+    ],
+    "packages/engine/src/pdf.ts": [
+      "const pageIdx = pages.findIndex((page) => page.node.Annots()?.asArray().some((ref) => doc.context.lookup(ref) === widget.dict));",
+      "if (!page?.node.Annots()?.asArray().some((ref) => doc.context.lookup(ref) === widget.dict)) return false;",
+      "const annotations = pages.map((page) => ({ page, refs: page.node.Annots()?.asArray().filter((ref) => widgets.some((widget) => widget === doc.context.lookup(ref))) ?? [] }));",
+      "const i = pages.findIndex(p => p.ref === widget.P() || p.node.Annots()?.asArray().some(ref => doc.context.lookup(ref) === widget.dict));"
+    ],
+    "packages/engine/src/placement.ts": [
+      "const obj = ctx.lookup(ref);",
+      "const alt = field.acroField.dict.lookup(PDFName.of(\"TU\")) as { decodeText?: () => string } | undefined;",
+      "p.node.Annots()?.asArray().some(ref => doc.context.lookup(ref) === widget.dict));"
+    ],
+    "packages/engine/src/png.ts": [
+      "const image = context.lookup(await embedder.embedIntoContext(context)) as PDFRawStream;",
+      "const mask = image.dict.lookup(PDFName.of('SMask')) as PDFRawStream | undefined;"
+    ],
+    "packages/engine/src/to-unicode.ts": [
+      "function lookup(dict: PDFDict, key: string) {",
+      "return entry ? dict.context.lookup(entry[1]) : undefined;",
+      "const fonts = resources && lookup(resources, 'Font');",
+      "const font = doc.context.lookup(ref);",
+      "const stream = lookup(font, 'ToUnicode');",
+      "const filter = lookup(stream.dict, 'Filter');"
+    ],
+    "packages/ts/src/document.ts": [
+      ".some((ref) => doc.context.lookup(ref) === widget.dict),"
+    ],
+    "packages/ts/src/input.ts": [
+      "addresses = await lookup(host, { all: true });",
+      "const req = request("
+    ],
+    "packages/ts/src/mcp-stdio.ts": [
+      "await server.connect(new StdioServerTransport());"
+    ],
+    "packages/ts/src/notify.ts": [
+      "const r = await fetch(dest, {",
+      "export async function connect(a: any = {}) {"
+    ],
+    "packages/ts/src/pdf.ts": [
+      "import(\"@gotoquill/engine/pdf\").LocalStampContext[\"signer\"]"
+    ],
+    "packages/ts/src/relay.ts": [
+      "fetch(topic: string, signal?: AbortSignal): Promise<Uint8Array[]>;",
+      "const res = await fetch(this.box(topic), {",
+      "const res = await fetch(this.box(topic), {",
+      "async fetch(topic: string, signal?: AbortSignal): Promise<Uint8Array[]> {",
+      "const res = await fetch(this.box(topic), {",
+      "const res = await fetch(`${this.base_url}/${topic}`, {",
+      "async fetch(topic: string, signal?: AbortSignal): Promise<Uint8Array[]> {",
+      "const res = await fetch(`${this.base_url}/${topic}/json?poll=1&since=all`, {",
+      "const a = await fetch(att.url, {",
+      "async fetch(topic: string) {"
+    ],
+    "packages/ts/src/sealed.ts": [
+      "const { readFileSync } = await import(\"node:fs\");",
+      "`this signature response is for a different request (${resp.request_id}), not ${requestId}`,",
+      "const msgs = await r.fetch(s.reply_topic, signal);"
+    ],
+    "packages/ts/src/store.ts": [
+      "placements: import(\"./pdf.js\").Placement[];"
+    ],
+    "packages/ts/src/tools.ts": [
+      "return await connect(a);"
+    ],
+    "web/sign.js": [
+      "async function fetchRetry(url, opt, n){ let last; for (let i = 0; i < (n || 3); i++) { let r; try { r = await fetch(url, opt); } catch (e) { last = new NetErr(String(e)); r = null; }",
+      "const hr = await fetch(boxUrl(AT), {method: 'HEAD', cache: 'no-store', referrerPolicy: 'no-referrer'});",
+      "const rl = await (await fetch(RELAY + '/' + AT + '/json?poll=1&since=all', {cache: 'no-store'})).text();"
+    ]
+  },
+  "notes": {
+    "gotoquill/static/offline.html": "Embedded blob module only",
+    "gotoquill/static/save.html": "Local generated download",
+    "gotoquill/static/sign.html": "Same-origin loopback page API",
+    "packages/ts/src/input.ts": "User pdf_url, validated DNS and pinned HTTPS",
+    "packages/ts/src/notify.ts": "Explicit notification targets only",
+    "packages/ts/src/relay.ts": "Configured relay and its attachment URLs only",
+    "web/sign.js": "Configured sealed relay only"
+  },
+  "vendor_sha256": {
+    "web/vendor/LICENSE.noble-ciphers": "f36671a5487c9c5050efacb58011c37c24c55a889803cb036cf9d9a6347c1e2d",
+    "web/vendor/LICENSE.pdf-lib": "f2c9fc00fdb66eb99ac156ba52d734af66d8d309f65753ae809ad34ee2883bcb",
+    "web/vendor/LICENSE.pdfjs": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+    "web/vendor/README.md": "ddff1cd99c20fd05e5c26c3b8ee43bb04c490cc458a18398c6b472ab7a80c018",
+    "web/vendor/noble-ciphers-aes-gcm.min.js": "0340805eff78ef16ba572a0cbf1102fa7a9497faddc00a43793293338b171532",
+    "web/vendor/pdf-lib.min.js": "0f9a5cad07941f0826586c94e089d89b918c46e5c17cf2d5a3c6f666e3bc694f",
+    "web/vendor/pdf-sources.json": "cc8262105c1ac1bc933f5cc6af4cf498323864cf70f694cd00d036eeb9c624cc",
+    "web/vendor/pdf.min.mjs": "27fc2a057a00f92a4334ad06e17dbd7259912954e9fb7f76400bcca5fd190a9c",
+    "web/vendor/pdf.worker.min.mjs": "1baa1844c89c80a5b2797c916e75ab29254be46d8e9cb53cb6364d7aad84be36"
+  }
+}

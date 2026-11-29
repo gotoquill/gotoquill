@@ -462,7 +462,7 @@ wheels = [
 
 [[package]]
 name = "gotoquill"
-version = "0.3.0"
+version = "0.4.0"
 source = { editable = "." }
 dependencies = [
     { name = "cryptography" },
@@ -494,7 +494,7 @@ requires-dist = [
     { name = "fastapi", specifier = ">=0.110" },
     { name = "httpx", marker = "extra == 'dev'", specifier = ">=0.27" },
     { name = "keyring", specifier = ">=24" },
-    { name = "mcp", specifier = ">=1.25" },
+    { name = "mcp", specifier = ">=1.26.0" },
     { name = "pdfplumber", specifier = ">=0.11" },
     { name = "pillow", specifier = ">=10" },
     { name = "platformdirs", specifier = ">=3" },

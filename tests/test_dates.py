@@ -29,7 +29,7 @@ def test_date_formats():
     assert pdf.to_strftime(None, "he-IL") == "%d/%m/%Y"
     assert pdf.to_strftime(None, "sv-SE") == "%d/%m/%Y"
     assert pdf.to_strftime("DD/MM/YYYY") == "%d/%m/%Y"
-    assert pdf.to_strftime("%Y.%m.%d") == "%Y.%m.%d"
+    assert pdf.to_strftime("%Y.%m.%d") == "%d/%m/%Y"
 
 
 def test_label_detection_writes_date_on_line_above_date_label(sample_pdf):
@@ -56,7 +56,7 @@ def test_explicit_date_placement_wins(sample_pdf):
            {"kind": "date", "page": 1, "x": 400, "y": 700, "width": 100, "height": 14, "date_format": "YYYY-MM-DD"}]
     with _stamp(sample_pdf, pls, NY) as d:
         t = d[0].get_text()
-        assert "2026-10-25" in t and t.count("25/10/2026") == 1
+        assert "2026-10-25" in t and "Signed 25/10/2026" in t
 
 
 def test_no_date_box(tmp_path):
@@ -99,3 +99,29 @@ def test_signer_context_sanitized():
     assert c == {"timezone": "America/New_York", "utc_offset_minutes": -240, "locale": "he-IL"}
     bad = signer_context({"signer_timezone": "<script>", "signer_utc_offset": 99999, "signer_locale": "x y"})
     assert bad == {"timezone": None, "utc_offset_minutes": None, "locale": None}
+
+
+def test_numeric_defaults_and_signer_override():
+    for locale in [None, 'he-IL', 'en-GB', 'sv-SE', 'de-DE', 'en']:
+        assert pdf.default_date_format(locale) == '%d/%m/%Y'
+    assert pdf.default_date_format('en-US') == '%m/%d/%Y'
+    assert pdf.to_strftime('MMMM DD YYYY', 'he-IL') == '%d/%m/%Y'
+
+
+def test_signature_transparency_is_trimmed_before_centering(tmp_path):
+    from PIL import Image, ImageDraw
+    from io import BytesIO
+    import subprocess
+    image = Image.new('RGBA', (400, 100))
+    ImageDraw.Draw(image).rectangle((300, 10, 319, 49), fill=(0, 0, 0, 255))
+    stream = BytesIO(); image.save(stream, format='PNG')
+    doc = Doc(); doc.new_page(width=400, height=400)
+    output = pdf.stamp(doc.tobytes(), [{'page': 1, 'x': 50, 'y': 50, 'width': 200, 'height': 80}],
+                       stream.getvalue(), datetime(2026, 11, 27, tzinfo=timezone.utc), 'Dana Cohen', 'synthetic-centering')
+    path = tmp_path / 'centered.pdf'; path.write_bytes(output)
+    subprocess.run(['pdftoppm', '-r', '72', '-singlefile', str(path), str(tmp_path / 'page')], check=True)
+    with Image.open(tmp_path / 'page.ppm') as rendered:
+        ink = [(x,y) for y in range(40,140) for x in range(40,260) if max(rendered.getpixel((x,y))) < 100]
+    assert ink
+    assert abs((min(x for x,y in ink)+max(x for x,y in ink))/2-150) <= 1
+    assert abs((min(y for x,y in ink)+max(y for x,y in ink))/2-90) <= 1

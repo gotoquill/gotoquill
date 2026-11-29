@@ -183,37 +183,25 @@ def validate_date_choice(fmt: str | None, text: str | None) -> dict:
     return {"date_format": fmt, "date_text": text}
 
 
-def trim_signature(png: bytes) -> bytes:
-    """Remove transparent margins before fitting the ink in the placement."""
-    from PIL import Image
-    with Image.open(io.BytesIO(png)) as source:
-        image = source.convert("RGBA")
-        bounds = image.getchannel("A").getbbox()
-        if not bounds:
-            raise PdfError("signature has no visible ink")
-        out = io.BytesIO()
-        image.crop(bounds).save(out, format="PNG")
-        return out.getvalue()
-
-
-_TOKENS = [("YYYY", "%Y"), ("MMMM", "%B"), ("MMM", "%b"), ("MM", "%m"), ("DD", "%d"), ("YY", "%y"),
-           ("HH", "%H"), ("mm", "%M")]
-
 
 def to_strftime(fmt: str | None, locale: str | None = None) -> str:
-    """Accepts strftime ('%d/%m/%Y'), tokens ('DD/MM/YYYY'), or None/'auto'/'locale' (from the signer's locale)."""
-    if not fmt or fmt in ("auto", "locale"):
-        return default_date_format(locale)
-    if "%" in fmt:
+    """Numeric signing dates only; retain the three numeric strftime aliases."""
+    formats = {"DD/MM/YYYY": "%d/%m/%Y", "MM/DD/YYYY": "%m/%d/%Y", "YYYY-MM-DD": "%Y-%m-%d"}
+    if fmt in formats.values():
         return fmt
-    out, i = "", 0
-    while i < len(fmt):
-        for tok, rep in _TOKENS:
-            if fmt.startswith(tok, i):
-                out += rep; i += len(tok); break
-        else:
-            out += fmt[i]; i += 1
-    return out
+    return formats.get(fmt, default_date_format(locale))
+
+
+def _trim_signature(png: bytes) -> bytes:
+    from PIL import Image
+    from io import BytesIO
+    image = Image.open(BytesIO(png)).convert("RGBA")
+    bounds = image.getchannel("A").getbbox()
+    if not bounds:
+        return png
+    out = BytesIO()
+    image.crop(bounds).save(out, format="PNG")
+    return out.getvalue()
 
 
 def _rules(page) -> list["pdfdoc.Rect"]:
@@ -350,50 +338,78 @@ def stamp_plan(data: bytes, placements: list[dict]) -> dict:
                 proof = free_line_rect(page, anchor, height=11)
                 if not any(proof.intersects(r) for r in protected):
                     ops.append({"kind": "proof", "page": idx, "rect": list(proof),
+                                "rect_without_signed_by": list(free_line_rect(page, rect, height=11)),
                                 "date_format": fmt, "font_size": 8,
                                 "baseline_inset": 2.5, "color": [0.25, 0.25, 0.25]})
-        from .text_layout import glyph_metrics
-        return {"glyph_bounds": glyph_metrics()["Helvetica"], "version": 1, "coordinates": "cropbox-top-left", "font": "Helvetica",
+        return {"version": 1, "coordinates": "cropbox-top-left", "font": "Helvetica",
                 "ascent": 0.718, "descent": -0.207, "date_font_size": 11,
-                "operations": ops, "remove_widgets": removals, "zone_names": zone_names}
+                "operations": ops, "remove_widgets": removals, "zone_names": zone_names,
+                "text_metrics": __import__("gotoquill.text_layout", fromlist=["glyph_metrics"]).glyph_metrics()["Helvetica"]}
 
 
 def stamp(data: bytes, placements: list[dict], signature_png: bytes, signed_at: datetime,
           signer_name: str | None, request_id: str, signer: dict | None = None, signed_by_line: bool = False,
-          *, plan: dict | None = None) -> bytes:
-    """Stamp the authoritative PDF using the same plan supplied to the offline browser."""
-    plan = plan or stamp_plan(data, placements)
+          initials_png: bytes | None = None, appearance: dict | None = None) -> bytes:
+    """signer: {"timezone": IANA, "utc_offset_minutes": int, "locale": "he-IL"} from the signing page.
+    signed_by_line: the signer ticked 'Add "Signed by {name} · {date}" under my signature' (off by default)."""
+    from .appearance import INK_PALETTE, read_appearance
+    appearance = read_appearance(appearance)
+    ink = tuple(v / 255 for v in INK_PALETTE[(appearance or {}).get("ink_color", "black")])
     tz, tz_label = signer_zone(signer)
     local = signed_at.astimezone(tz)
     locale = (signer or {}).get("locale")
-    choice = validate_date_choice((signer or {}).get("date_format"), (signer or {}).get("date_text"))
-    signature_png = trim_signature(signature_png)
-    with pdfdoc.Document.open(data) as doc:
-        for rem in plan["remove_widgets"]:
-            page = doc[rem["page"]]
+    choice = validate_date_choice((signer or {}).get("date_format"), (signer or {}).get("date_text")) if (signer or {}).get("date_text") is not None else {}
+    signature_png = _trim_signature(signature_png) if signature_png else signature_png
+    initials_png = _trim_signature(initials_png) if initials_png else initials_png
+    doc = pdfdoc.Document.open(data)
+    with doc:
+        from .placement import safe_placements
+        placements = safe_placements(doc, placements)
+        has_explicit_date = any(pl.get("kind") == "date" for pl in placements)
+        doc_date_done = has_explicit_date
+        resolved = [(pl, *resolve_rect(doc, pl)) for pl in placements]
+        for pl, idx, rect in resolved:
+            page = doc[idx]
+            kind = pl.get("kind", "signature")
             for w in list(page.widgets() or []):
-                if w.field_name == rem["name"] and list(w.rect) == rem["rect"]:
+                if w.field_name == pl.get("field_name") or w.rect.intersects(rect):
                     page.delete_widget(w)
-        for op in plan["operations"]:
-            page, rect = doc[op["page"]], pdfdoc.Rect(op["rect"])
-            kind = op["kind"]
-            if kind == "signature":
-                pad = op["pad"]
-                page.insert_image(pdfdoc.Rect(rect.x0 + pad, rect.y0 + pad, rect.x1 - pad, rect.y1 - pad), signature_png)
-                continue
-            if kind == "signed_by" and not signed_by_line:
-                continue
-            text = choice.get("date_text") or local.strftime(numeric_date_format(op.get("date_format"), locale))
             if kind == "date":
-                _write_date(page, rect, text)
+                fmt = to_strftime((signer or {}).get("date_format") or pl.get("date_format"), locale)
+                _write_date(page, rect, choice.get("date_text") or local.strftime(fmt))
                 continue
-            text = signed_by_text(signer_name, text) if kind == "signed_by" else f"Signed {text}, {local:%H:%M} ({tz_label})"
-            text = text.encode("cp1252", errors="replace").decode("cp1252")
-            fs = op["font_size"]
-            if kind == "signed_by":
-                while fs > op["min_font_size"] and pdfdoc.text_length(text, fs) > rect.width:
-                    fs -= 0.25
-            page.insert_text((rect.x0, rect.y1 - op["baseline_inset"]), text, fontsize=fs, color=op["color"])
+            pad = min(2.0, rect.width / 8, rect.height / 8)
+            image = initials_png if kind == "initials" else signature_png
+            if image:
+                page.insert_image(pdfdoc.Rect(rect.x0 + pad, rect.y0 + pad, rect.x1 - pad, rect.y1 - pad), image)
+            elif kind == "initials" and signer_name:
+                parts = signer_name.split()
+                text = "".join(part[0].upper() + ("." if len(parts) > 1 or len(part) > 1 else "") for part in parts)
+                from .text_layout import write_box_text
+                write_box_text(page, rect, text, cap=22, font="Helvetica-Oblique", color=ink)
+            proof_anchor = rect
+            if signed_by_line:
+                reserved = free_line_rect(page, rect, height=9.5, width=max(rect.width, 120), max_shift=40)
+                proof_anchor = pdfdoc.Rect(rect.x0, rect.y0, rect.x1, max(rect.y1, reserved.y1))
+                _signed_by(page, rect, signer_name, choice.get("date_text") or local.strftime(to_strftime((signer or {}).get("date_format") or pl.get("date_format"), locale)))
+            if not pl.get("add_date"):
+                continue
+            if not doc_date_done and pl.get("fill_document_date", True):
+                text = choice.get("date_text") or local.strftime(to_strftime((signer or {}).get("date_format") or pl.get("date_format"), locale))
+                if fill_date_fields(doc, text):
+                    doc_date_done = True
+                else:
+                    spot = find_date_spot(page, rect)
+                    if spot is not None:
+                        _write_date(page, spot, text, rtl=_page_is_rtl(page))
+                        doc_date_done = True
+            if pl.get("proof_line", True):
+                d = free_line_rect(page, proof_anchor, height=11)
+                from .placement import id_areas
+                if any(d.intersects(r) for r in id_areas(page)):
+                    continue
+                page.insert_text((d.x0, d.y1 - 2.5), f"Signed {choice.get('date_text') or local.strftime('%d/%m/%Y')}, {local:%H:%M} ({tz_label})",
+                                 fontsize=8, color=(0.25, 0.25, 0.25))
         return doc.tobytes(metadata={"/Producer": "gotoquill", "/Keywords": f"gotoquill request {request_id}"})
 
 
@@ -418,3 +434,7 @@ def _signed_by(page, rect, name: str | None, date_text: str) -> None:
 
 def utcnow() -> datetime:
     return datetime.now(timezone.utc)
+
+
+# Public compatibility name; retain the visible-ink trim used by Local.
+trim_signature = _trim_signature

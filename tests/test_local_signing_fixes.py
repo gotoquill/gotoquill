@@ -94,7 +94,8 @@ def test_logical_label(text,expected):
     assert logical_label(text)==expected
 
 
-def test_hebrew_pdf_signer_first_and_numbers_match(tmp_path,capsys):
+def test_hebrew_pdf_signer_first_and_numbers_match(tmp_path,capsys,monkeypatch):
+    monkeypatch.setenv('GOTOQUILL_ENGINE', 'python')
     doc=Doc();page=doc.new_page()
     font='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
     for label,y in [('חתימת פקיד',200),('חתימת הנישום',400)]:
@@ -116,6 +117,7 @@ def test_hebrew_pdf_signer_first_and_numbers_match(tmp_path,capsys):
 
 @pytest.mark.parametrize('fmt',list(pdf.DATE_FORMATS))
 def test_cli_forwards_numeric_format(pdf_file,monkeypatch,capsys,fmt):
+    monkeypatch.setenv('GOTOQUILL_ENGINE', 'python')
     from unittest.mock import Mock
     factory=Mock(return_value={'request_id':'req_test','html_path':'Synthetic.html','expires_at':'tomorrow'})
     monkeypatch.setattr(offline,'create_file_request',factory)
