@@ -11,7 +11,7 @@ license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md", "web/vendor/LICENSE.noble-ciphers", "web/vendor/LICENSE.pdf-lib", "web/vendor/LICENSE.pdfjs"]
 authors = [{ name = "Shay Levi", email = "support@gotoquill.com" }]
 requires-python = ">=3.10"
-dependencies = ["fastapi>=0.162.5", "uvicorn>=0.27", "pdfplumber>=0.11", "pypdf>=7.0.1", "reportlab>=4", "pypdfium2>=4.30", "pillow>=10", "mcp>=1.26.0", "platformdirs>=3", "keyring>=24", "cryptography>=41", "segno>=1.5"]
+dependencies = ["fastapi>=0.162.5", "uvicorn>=0.27", "pdfplumber>=0.11.11", "pypdf>=7.0.1", "reportlab>=4", "pypdfium2>=4.30", "pillow>=10", "mcp>=1.26.0", "platformdirs>=3", "keyring>=24", "cryptography>=41", "segno>=1.5"]
 
 keywords = ["mcp", "model-context-protocol", "ai-agent", "pdf", "signature", "e-signature", "sign", "llm", "typescript", "nodejs"]
 classifiers = [
