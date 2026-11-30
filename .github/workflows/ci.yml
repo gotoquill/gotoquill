@@ -97,7 +97,7 @@ jobs:
       - run: npm run check:assets
       - run: npx tsc --noEmit
       - run: npx tsc --noEmit --project ../engine/tsconfig.json
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
           cache: pip
