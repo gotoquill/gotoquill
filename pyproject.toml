@@ -39,7 +39,7 @@ Issues = "https://github.com/gotoquill/gotoquill/issues"
 Changelog = "https://github.com/gotoquill/gotoquill/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "httpx>=0.27", "playwright>=1.40"]
+dev = ["pytest>=9.2.0", "httpx>=0.27", "playwright>=1.40"]
 
 [project.scripts]
 gotoquill = "gotoquill.cli:main"
