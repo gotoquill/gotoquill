@@ -77,7 +77,7 @@ On Windows, activate with `.venv\Scripts\activate` instead.
   be compatible with Apache-2.0 and be listed in `THIRD_PARTY_NOTICES.md` and `NOTICE`.
 - `web/` must stay dependency-free and self-contained (no CDNs).
 
-CI selects affected areas on pull requests and pushes to `main`, with Python 3.10 and 3.13 for Python changes. Weekly, manual, and release-tag verification runs validate all areas on Python 3.10 through 3.13. Release publication waits for full verification. For a first-time contributor, GitHub may ask the maintainer to approve the workflow run before it starts.
+CI selects affected areas on pull requests and pushes to `main`, with wrapper smoke tests on Python 3.13 for Python changes. The full Python suite runs on Python 3.10 through 3.13 monthly and when the Python suite workflow is dispatched manually. Manual CI and release-tag verification validate all areas, including that full Python matrix. Dependabot updates are monthly and grouped, with wrapper smoke for Python dependency changes and a light check for Actions updates. Release publication waits for full verification. For a first-time contributor, GitHub may ask the maintainer to approve the workflow run before it starts.
 
 ### Test scope
 

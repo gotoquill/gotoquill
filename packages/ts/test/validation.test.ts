@@ -1,4 +1,5 @@
-import { test } from 'node:test';
+import { sizedTest } from '../../../scripts/test-sizes/sized-test.mjs';
+const test = sizedTest(import.meta.url);
 import assert from 'node:assert/strict';
 import { PNG } from 'pngjs';
 import { decodePng } from '../src/validation.js';

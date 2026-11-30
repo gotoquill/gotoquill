@@ -1,4 +1,4 @@
-import { it } from 'node:test';
+import type { it as nodeIt } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { rasterDifference, placementDifferences } from './compare.mjs';
@@ -16,7 +16,7 @@ export async function assertRaster(actual: Uint8Array, expected: Uint8Array) {
     JSON.stringify(difference));
 }
 
-export function paritySuite(api: {inspect: Function; detect: Function; stamp: Function}) {
+export function paritySuite(it: typeof nodeIt, api: {inspect: Function; detect: Function; stamp: Function}) {
   for (const c of golden.cases) {
     it(`Python parity: ${c.name} (inspect, ordered placements, method, every page raster)`, async () => {
       const data = readFixture(c.fixture);

@@ -1,4 +1,6 @@
-import { describe, it } from "node:test";
+import { describe } from 'node:test';
+import { sizedTest } from '../../../scripts/test-sizes/sized-test.mjs';
+const it = sizedTest(import.meta.url);
 import assert from "node:assert/strict";
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import { MemoryRelay, setRelay } from "../src/relay.js";

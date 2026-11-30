@@ -1,15 +1,7 @@
 # Local TypeScript implementation
 
-After the first npm release, use `npx -y gotoquill mcp` with Node 20+.
-Version 0.4.0 is prepared for publication; use the
-[checkout build](../../packages/ts/README.md#install) until it is published.
-
-The PyPI 0.4.0 wrapper (`uvx gotoquill mcp` after that release) includes the same
-self-contained bundle and verifies its SHA-256 before running it. It never
-downloads a runtime. **TypeScript is the default when Node 20+ is available**.
-Otherwise the wrapper emits one stderr notice and uses Python. Set
-`GOTOQUILL_ENGINE=python|ts` to override selection, or `GOTOQUILL_NODE` to an
-explicit Node executable. Explicit TS selection with missing Node is an error.
+Run Local with `npx -y gotoquill mcp` using Node.js 20 or later.
+As a secondary PyPI option, run `uvx gotoquill mcp` with Python 3.10+ and uv.
 
 The required shared parity gates cover Python, TS and the installed wrapper.
 OpenClaw confirmation matches Python: exit 1, empty stderr and exact `--yes`
@@ -35,11 +27,14 @@ network access; privacy links remain plain anchors.
 | CLI spots and invalid options | passing shared assertions |
 | AppBridge host, drawn offline and loopback browser signing | passing on both runtimes |
 
-Run `uv run pytest tests/parity -q` after building both packages. CI runs this
-matrix with the network guard, engine/Node tests, asset synchronization, type
-checks and the reference AppBridge against both servers. Source changes to either
-implementation select this validation. The public export includes the same Local
-checks and the source assets; it excludes implementation checkpoint notes.
+Run `uv run pytest tests/parity -q` after building both packages. The private
+CI runs the full guarded Python/Node/wrapper matrix on main, release validation
+and manual full runs. PRs use engine conformance once, five representative Node
+stdio cases and the quick Node AppBridge profile. Python and installed-wrapper
+AppBridge are large; Python changes retain their separate wrapper launch smoke.
+Asset synchronization and type checks remain on relevant PRs. The public export
+retains its separately maintained Local CI graph and excludes implementation
+checkpoint notes.
 
 See the [parity README](../../tests/parity/README.md) for test scope, browser
 requirements and cases that remain in-process. The

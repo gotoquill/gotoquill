@@ -12,7 +12,11 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "node --import tsx --test test/*.test.ts"
+    "test": "node ../../scripts/test-sizes/run.mjs packages/engine all",
+    "test:small": "node ../../scripts/test-sizes/run.mjs packages/engine small",
+    "test:medium": "node ../../scripts/test-sizes/run.mjs packages/engine medium",
+    "test:large": "node ../../scripts/test-sizes/run.mjs packages/engine large",
+    "test:pr": "node ../../scripts/test-sizes/run.mjs packages/engine pr"
   },
   "dependencies": {
     "pdf-lib": "^1.17.1"

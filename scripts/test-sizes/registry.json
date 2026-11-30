@@ -1,0 +1,19 @@
+{
+  "examples/langchain-typescript/test.ts": "medium",
+  "packages/conformance/suite.mts": "medium",
+  "packages/engine/test/boundary.test.ts": "medium",
+  "packages/engine/test/parity.test.ts": "medium",
+  "packages/engine/test/public-port.test.ts": "small",
+  "packages/ts/test/bundle.test.ts": "medium",
+  "packages/ts/test/crypto.test.ts": "small",
+  "packages/ts/test/ink-color.test.ts": "small",
+  "packages/ts/test/input-network.test.ts": "small",
+  "packages/ts/test/input-vault.test.ts": "small",
+  "packages/ts/test/lifecycle.test.ts": "medium",
+  "packages/ts/test/parity.test.ts": "large",
+  "packages/ts/test/pdf.test.ts": "small",
+  "packages/ts/test/render.test.ts": "medium",
+  "packages/ts/test/sealed-memory.test.ts": "small",
+  "packages/ts/test/validation.test.ts": "small",
+  "tests/e2e/mcp_apps_host/host.test.mjs": "medium"
+}

@@ -1,6 +1,10 @@
 # Changelog
 
-## [0.4.0] - Unreleased
+## [0.4.1] - 2026-11-30
+
+- Auto-detect places the date on the signer's Date line in two-column documents such as the official sample NDA, instead of beside the signature in the other party's column.
+
+## [0.4.0] - 2026-11-30
 
 - Prepare the `gotoquill` npm package: `npx -y gotoquill mcp` after the first release,
   requiring Node 20+. Ship a standalone ESM bundle, executable launcher, Local

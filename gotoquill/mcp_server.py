@@ -1,7 +1,9 @@
 """Local stdio MCP server. Optional MCP Apps (io.modelcontextprotocol/ui) in-chat signing view."""
 from __future__ import annotations
 
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
+
+from pydantic import Field
 
 try:  # MCP Python SDK 2.x
     from mcp.server.mcpserver import Context, MCPServer as _Server
@@ -21,6 +23,10 @@ from . import lenient as L
 from .mcp_metadata import TOOL_ANNOTATIONS, merge_resource_meta
 
 ELICIT_URL_CAP = "url"
+SIGNER_NAME_DESCRIPTION = (
+    "Pass the signer's full name when known (including the user's name from the conversation or their account); "
+    "otherwise leave empty rather than guessing. Editable on the card."
+)
 
 
 def client_supports_url_elicitation(ctx: Any) -> bool:
@@ -279,7 +285,8 @@ def build_server(*, connector_url: str | None = None) -> Any:
 
     @mcp.tool(annotations=TOOL_ANNOTATIONS["request_signature"],
              meta={"ui": {"resourceUri": UI_URI, "visibility": ["model", "app"]}, "ui/resourceUri": UI_URI})
-    async def request_signature(pdf_path: str | None = None, ctx: Context = None, signer_name: str | None = None,
+    async def request_signature(pdf_path: str | None = None, ctx: Context = None,
+                          signer_name: Annotated[str | None, Field(description=SIGNER_NAME_DESCRIPTION)] = None,
                           delivery: str = "unset", output_path: str | None = None,
                           document_name: str | None = None, placements: list[dict] | str | None = None,
                           add_date: bool | str = False, message: str | None = None,
@@ -548,7 +555,9 @@ def build_server(*, connector_url: str | None = None) -> Any:
 
     @mcp.tool(annotations=TOOL_ANNOTATIONS["sign_pdf"],
               meta={"ui": {"resourceUri": UI_URI, "visibility": ["model", "app"]}, "ui/resourceUri": UI_URI})
-    async def sign_pdf(pdf_path: str | None = None, signer_name: str | None = None, delivery: str = "unset",
+    async def sign_pdf(pdf_path: str | None = None,
+                       signer_name: Annotated[str | None, Field(description=SIGNER_NAME_DESCRIPTION)] = None,
+                       delivery: str = "unset",
                        wait_seconds: float | str = 600, path: str | None = None, file_path: str | None = None,
                        pdf_base64: str | None = None, pdf_url: str | None = None,
                        date_format: Literal["DD/MM/YYYY", "MM/DD/YYYY", "YYYY-MM-DD"] | None = None,

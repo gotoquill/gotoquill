@@ -2,8 +2,14 @@
   "name": "gotoquill-local-mcp-apps-host-test",
   "private": true,
   "type": "module",
-  "scripts": {"test": "node --test host.test.mjs",
-    "test:full": "GOTOQUILL_APPBRIDGE_FULL=1 node --test host.test.mjs"},
+  "scripts": {
+    "test": "node ../../../scripts/test-sizes/run.mjs tests/e2e/mcp_apps_host all",
+    "test:full": "npm run test:large",
+    "test:small": "node ../../../scripts/test-sizes/run.mjs tests/e2e/mcp_apps_host small",
+    "test:medium": "node ../../../scripts/test-sizes/run.mjs tests/e2e/mcp_apps_host medium",
+    "test:large": "GOTOQUILL_APPBRIDGE_FULL=1 node ../../../scripts/test-sizes/run.mjs tests/e2e/mcp_apps_host large",
+    "test:pr": "node ../../../scripts/test-sizes/run.mjs tests/e2e/mcp_apps_host pr"
+  },
   "devDependencies": {
     "@modelcontextprotocol/ext-apps": "2.0.4",
     "esbuild": "0.28.2",

@@ -6,16 +6,23 @@ one bundle. No Python, native addon or runtime npm dependencies are required.
 
 ## Install
 
-Available after the first npm release. These registry commands are release
-instructions, not a claim that version 0.4.0 is already published:
+Run Gotoquill Local from npm with Node.js 20 or later:
 
 ```sh
 npx -y gotoquill mcp
 ```
 
+Or with Python 3.10+ and uv:
+
+```sh
+uvx gotoquill mcp
+```
+
 For a persistent executable, run `npm install -g gotoquill`, then `gotoquill mcp`.
-Source is intended for [gotoquill/gotoquill](https://github.com/gotoquill/gotoquill).
-Until release, use an authorized checkout:
+
+### Build from source
+
+Developers can build and run Local from a source checkout:
 
 ```sh
 npm ci --prefix packages/engine
@@ -25,16 +32,9 @@ npm run bundle --prefix packages/ts
 node packages/ts/dist/gotoquill.mjs mcp
 ```
 
-The alternative `uvx gotoquill mcp` requires Python 3.10+ and the PyPI release.
-Version 0.4.0 ships the same bundle and **defaults to TypeScript with Node 20+**
-(or `GOTOQUILL_NODE` pointing to it). Without Node 20+, the wrapper emits one
-stderr notice and uses Python. `GOTOQUILL_ENGINE=python|ts` overrides selection.
-Explicit TS selection fails clearly if Node is missing; it never downloads Node.
-
 ## MCP client configuration
 
-The following examples require the first npm release. For an unpublished checkout,
-use command `node` and arguments `["/absolute/path/to/dist/gotoquill.mjs", "mcp"]`.
+For a source checkout, use command `node` and arguments `["/absolute/path/to/dist/gotoquill.mjs", "mcp"]`.
 
 Claude Desktop (`claude_desktop_config.json`) and Cursor (`.cursor/mcp.json`):
 

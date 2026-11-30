@@ -1,4 +1,5 @@
-import { it } from 'node:test';
+import { sizedTest } from '../../../scripts/test-sizes/sized-test.mjs';
+const it = sizedTest(import.meta.url);
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { stampLocalPdf } from '../src/pdf.js';

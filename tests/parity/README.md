@@ -47,8 +47,8 @@ check log. Teardown fails on any blocked attempt, even if the server swallowed
 the error. Only loopback targets are permitted. The sealed link, card/page, file
 and notification journeys all run under it. This is a test guard, not an OS
 sandbox. Static source/asset checks and browser guards complement it.
-CI requires built Node output and a browser, and runs the same suite in the public
-export. `GOTOQUILL_TEST_CHROME` can select the installed browser executable.
+Full CI requires built Node output and a browser. The public export retains
+its separately maintained Local CI graph. `GOTOQUILL_TEST_CHROME` can select the installed browser executable.
 
 Remaining ports and limits:
 
@@ -71,6 +71,14 @@ Remaining ports and limits:
   Deliberate runtime differences and receipt audit extension-number limits are
   recorded in `packages/conformance/golden/DIVERGENCES.md`.
 
-The wrapper defaults to TS with Node 20+. CI runs these required gates against
-Python, TS and the installed wrapper without an engine override. No expected
+The wrapper defaults to TS with Node 20+. Main and full private CI runs exercise
+these gates against Python, TS and the installed wrapper without an engine override. No expected
 failure waives the OpenClaw confirmation gate.
+
+Private PR CI selects five medium Node cases: discovery, file round trip with
+path and compact receipts, lenient arguments/cancellation, and unknown-request
+recovery. Discovery reads one Python schema snapshot for comparison. The full
+matrix and wrapper parity are large, run on main and full events, and retain all
+assertions. PR AppBridge runs only the direct Node quick profile; Python, wrapper
+and full 12-page profiles run off PRs. See `docs/TEST-SIZES.md` for the private
+size and path-selection policy.

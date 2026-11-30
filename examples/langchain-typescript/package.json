@@ -5,8 +5,12 @@
   "type": "module",
   "scripts": {
     "start": "tsx main.ts",
-    "test": "tsx --test test.ts",
-    "check": "tsc --noEmit"
+    "test": "node ../../scripts/test-sizes/run.mjs examples/langchain-typescript all",
+    "check": "tsc --noEmit",
+    "test:small": "node ../../scripts/test-sizes/run.mjs examples/langchain-typescript small",
+    "test:medium": "node ../../scripts/test-sizes/run.mjs examples/langchain-typescript medium",
+    "test:large": "node ../../scripts/test-sizes/run.mjs examples/langchain-typescript large",
+    "test:pr": "node ../../scripts/test-sizes/run.mjs examples/langchain-typescript pr"
   },
   "dependencies": {
     "@langchain/mcp-adapters": "2.0.3",

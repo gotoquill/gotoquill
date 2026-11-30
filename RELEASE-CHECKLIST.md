@@ -35,8 +35,8 @@ flags or the wrapper default as part of publishing.
 - [ ] Verify `npx -y gotoquill mcp`, `uvx gotoquill mcp`, explicit TS wrapper mode,
   installed version metadata, tool discovery and an actual consented signing flow.
 - [ ] Update install availability and site recipes only after registry verification
-  and separate approval. The existing chooser gate still serves the legacy uvx
-  recipe; it does not assert npm availability.
+  and separate approval. The chooser serves the npm launcher for eligible hosts.
+  Self-hosted Rakazo requires a preinstalled executable.
 
 For a broken release, prefer `npm deprecate gotoquill@0.4.0 "Use the corrected release"`
 and a replacement version. Unpublishing is restricted by registry policy and does

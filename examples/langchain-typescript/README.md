@@ -19,9 +19,7 @@ GOTOQUILL_COMMAND="$(pwd)/../../.venv/bin/gotoquill" npm start -- local
 ```
 
 Windows uses `.venv/Scripts/gotoquill.exe`. The helper is a local `file:` dependency,
-not an npm release. Both package lockfiles are committed. Run the Local MCP server with `npx -y gotoquill mcp` after the first npm release. The PyPI 0.4.0 alternative
-is `uvx gotoquill mcp`; it defaults to the same TS bundle with Node 20+,
-otherwise Python with one stderr notice. `GOTOQUILL_ENGINE=python|ts` overrides selection. Source is available at
+not an npm release. Both package lockfiles are committed. Run the Local MCP server with `npx -y gotoquill mcp` using Node.js 20 or later. Source is available at
 https://github.com/gotoquill/gotoquill.
 
 ## Choose Local or Cloud in one block
