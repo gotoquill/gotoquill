@@ -6,11 +6,13 @@ from ci_filter import AREAS
 
 def expected_jobs(outputs):
     flags = {}
-    for key in (*AREAS, 'heavy', 'full'):
+    for key in (*AREAS, 'heavy', 'full', 'large'):
         if outputs.get(key) not in ('true', 'false'):
             raise ValueError(f'Missing or invalid setup output: {key}')
         flags[key] = outputs[key] == 'true'
     full = flags['full']
+    if full and not flags['large']:
+        raise ValueError('Full verification must include large tests')
     versions = ['3.10', '3.11', '3.12', '3.13'] if full else ['3.10', '3.13']
     if json.loads(outputs['python-versions']) != versions:
         raise ValueError('Unexpected Python matrix')
@@ -22,7 +24,13 @@ def expected_jobs(outputs):
         raise ValueError('Inconsistent heavy output')
     if full and (not all((flags[area] for area in areas))):
         raise ValueError('Incomplete full selection')
-    expected = {'ci-light': not flags['heavy'], 'test': flags['python'] or full, 'ts-tests': flags['ts'] or full, 'contracts': flags['contracts'] and (not flags['python']) and (not full)}
+    expected = {
+        'ci-light': not flags['heavy'],
+        'test': full,
+        'python-wrapper-smoke': flags['python'] and not full,
+        'ts-tests': flags['ts'] or full,
+        'contracts': flags['contracts'] and not full,
+    }
     return expected
 
 def verify(needs):

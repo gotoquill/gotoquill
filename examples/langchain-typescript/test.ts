@@ -1,4 +1,5 @@
-import { test } from 'node:test';
+import { sizedTest } from '../../scripts/test-sizes/sized-test.mjs';
+const test = sizedTest(import.meta.url);
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { connectGotoquill } from 'langchain-gotoquill';

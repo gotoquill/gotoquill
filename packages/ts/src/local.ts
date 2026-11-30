@@ -216,7 +216,7 @@ async function serve(rid: string, token: string) {
       )
         throw new SignError("forbidden origin", 403);
       const route = req.url?.split("?")[0];
-      if (route === "/healthz") return json({ ok: true, version: "0.4.0" });
+      if (route === "/healthz") return json({ ok: true, version: "0.4.1" });
       if (!route?.startsWith("/s/" + token))
         throw new SignError("link not found", 404);
       const suffix = route.slice(("/s/" + token).length);

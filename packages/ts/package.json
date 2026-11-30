@@ -1,6 +1,6 @@
 {
   "name": "gotoquill",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Human-confirmed PDF signing for local MCP clients. Runs entirely on your machine.",
   "type": "module",
   "license": "Apache-2.0",
@@ -16,12 +16,16 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json && node scripts/copy-assets.mjs",
-    "test": "node --import tsx --test test/*.test.ts",
+    "test": "node ../../scripts/test-sizes/run.mjs packages/ts all",
     "mcp": "node dist/mcp-stdio.js",
     "check:assets": "node scripts/copy-assets.mjs --check",
     "bundle": "npm run build && node scripts/bundle.mjs",
     "test:bundle": "node --import tsx --test test/bundle.test.ts",
-    "prepublishOnly": "npm run bundle && npm test && uv run --project ../.. pytest ../../tests/test_local_only_guard.py -q"
+    "prepublishOnly": "npm run bundle && npm test && uv run --project ../.. pytest ../../tests/test_local_only_guard.py -q",
+    "test:small": "node ../../scripts/test-sizes/run.mjs packages/ts small",
+    "test:medium": "node ../../scripts/test-sizes/run.mjs packages/ts medium",
+    "test:large": "node ../../scripts/test-sizes/run.mjs packages/ts large",
+    "test:pr": "node ../../scripts/test-sizes/run.mjs packages/ts pr"
   },
   "engines": {
     "node": ">=20"

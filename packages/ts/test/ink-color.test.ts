@@ -1,4 +1,5 @@
-import { it } from 'node:test';
+import { sizedTest } from '../../../scripts/test-sizes/sized-test.mjs';
+const it = sizedTest(import.meta.url);
 import assert from 'node:assert/strict';
 import { DEFAULT_INK, INK_PALETTE, readAppearance, DEFAULT_THICKNESS, PEN_THICKNESS, penScale } from '../src/appearance.js';
 import { proofMessageV3 } from '../src/crypto.js';

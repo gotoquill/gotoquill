@@ -1,4 +1,5 @@
-import { test } from 'node:test';
+import { sizedTest } from '../../../scripts/test-sizes/sized-test.mjs';
+const test = sizedTest(import.meta.url);
 import assert from 'node:assert/strict';
 import { copyFileSync, mkdtempSync, readFileSync, readdirSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';

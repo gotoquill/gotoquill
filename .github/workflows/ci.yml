@@ -10,8 +10,9 @@ on:
       force_full:
         type: boolean
         default: false
-  schedule:
-    - cron: "47 7 * * 1"
+
+env:
+  GOTOQUILL_TEST_PROFILE: ${{ github.event_name == 'pull_request' && 'pr' || 'all' }}
 
 permissions:
   contents: read
@@ -26,6 +27,7 @@ jobs:
     outputs:
       heavy: ${{ steps.filter.outputs.heavy }}
       full: ${{ steps.filter.outputs.full }}
+      large: ${{ steps.filter.outputs.large }}
       python: ${{ steps.filter.outputs.python }}
       ts: ${{ steps.filter.outputs.ts }}
       contracts: ${{ steps.filter.outputs.contracts }}
@@ -37,10 +39,11 @@ jobs:
           fetch-depth: 0
       - name: Check CI filter and aggregate regressions
         run: python3 -m unittest discover -s .github/scripts -p 'test_ci.py' -v
-      # PRs and main use Python 3.10 + 3.13; full events use 3.10 through 3.13.
+      # PRs and main use wrapper smoke; full events use Python 3.10 through 3.13.
       - id: filter
         env:
           FORCE_FULL: ${{ inputs.force_full || false }}
+          CI_LIGHT_DEPENDABOT: ${{ github.actor == 'dependabot[bot]' && github.event_name == 'pull_request' }}
         run: python3 .github/scripts/ci_filter.py
 
   ci-light:
@@ -50,9 +53,43 @@ jobs:
     steps:
       - run: echo "Docs and metadata only; no application validation selected."
 
+  python-wrapper-smoke:
+    needs: setup
+    if: needs.setup.outputs.python == 'true' && needs.setup.outputs.full != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GOTOQUILL_REAL_RELAY: "0"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: |
+            packages/engine/package-lock.json
+            packages/ts/package-lock.json
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Prepare shipped Local engine and install wrapper
+        run: |
+          npm ci --prefix packages/engine
+          npm run build --prefix packages/engine
+          npm ci --prefix packages/ts
+          npm run bundle --prefix packages/ts
+          python scripts/build-wrapper-assets.py
+          python -m pip install -e '.[dev]'
+      - name: Launch the TypeScript engine through the installed wrapper
+        run: GOTOQUILL_ENGINE=ts gotoquill doctor
+      - name: Check wrapper fallback and Local boundaries
+        run: python -m pytest -q tests/test_engine_wrapper.py tests/test_local_only_guard.py
+
   test:
     needs: setup
-    if: needs.setup.outputs.python == 'true' || needs.setup.outputs.full == 'true'
+    if: needs.setup.outputs.full == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -92,8 +129,13 @@ jobs:
       - run: npm run build --prefix ../engine
       - run: npm ci
       - run: npm run bundle
-      - run: npm test --prefix ../engine
-      - run: npm test
+      - run: npm run test:pr --prefix ../engine
+      - run: npm run test:pr
+      - name: Large engine and Local facade tests
+        if: needs.setup.outputs.large == 'true'
+        run: |
+          npm run test:large --prefix ../engine
+          npm run test:large
       - run: npm run check:assets
       - run: npx tsc --noEmit
       - run: npx tsc --noEmit --project ../engine/tsconfig.json
@@ -116,13 +158,31 @@ jobs:
         run: |
           npx playwright install --with-deps chromium
           node --input-type=module -e "import {chromium} from 'playwright'; console.log('GOTOQUILL_TEST_CHROME=' + chromium.executablePath())" >> "$GITHUB_ENV"
-      - name: Local-only guards and both-server stdio parity
+      - name: Representative Node stdio parity (medium)
+        if: needs.setup.outputs.large != 'true'
         working-directory: .
-        run: timeout 300 python -m pytest -x -q tests/test_local_only_guard.py tests/parity
+        run: >-
+          timeout 90 python -m pytest -x -q tests/parity/test_core.py tests/parity/test_lifecycle.py
+          -k 'typescript and (test_discovery or test_file_round_trip or test_lenient_arguments_and_cancel or test_unknown_id_has_recovery_guidance)'
+        env:
+          GOTOQUILL_REQUIRE_TS: "1"
+      - name: Local-only guards and Node stdio parity
+        if: needs.setup.outputs.large == 'true'
+        working-directory: .
+        run: |
+          python -m pytest -x -q tests/test_local_only_guard.py
+          timeout 300 python -m pytest -x -q tests/parity -k typescript
         env:
           GOTOQUILL_REQUIRE_TS: "1"
           GOTOQUILL_REQUIRE_BROWSER: "1"
+      - name: Python-server stdio parity
+        if: needs.setup.outputs.full == 'true'
+        working-directory: .
+        run: timeout 300 python -m pytest -x -q tests/parity -k 'not typescript'
+        env:
+          GOTOQUILL_REQUIRE_BROWSER: "1"
       - name: AppBridge against Python
+        if: needs.setup.outputs.full == 'true'
         working-directory: tests/e2e/mcp_apps_host
         run: timeout 300 npm test
         env:
@@ -137,7 +197,7 @@ jobs:
           GOTOQUILL_SCREENSHOT_DIR: ${{ runner.temp }}/gotoquill-node-apps
       - name: AppBridge full 12-page flow against Node (not on pull requests)
         working-directory: tests/e2e/mcp_apps_host
-        if: github.event_name != 'pull_request'
+        if: needs.setup.outputs.large == 'true'
         run: timeout 600 npm run test:full
         env:
           GOTOQUILL_TEST_PYTHON: python
@@ -145,6 +205,7 @@ jobs:
           GOTOQUILL_SCREENSHOT_DIR: ${{ runner.temp }}/gotoquill-node-full-apps
 
       - name: Build and install wrapper in a fresh environment
+        if: needs.setup.outputs.full == 'true'
         working-directory: .
         run: |
           python -m pip install build twine
@@ -154,12 +215,14 @@ jobs:
           "$RUNNER_TEMP/gotoquill-wrapper-venv/bin/pip" install "$RUNNER_TEMP/gotoquill-wrapper-dist"/*.whl
           echo "GOTOQUILL_WRAPPER_CMD=$RUNNER_TEMP/gotoquill-wrapper-venv/bin/gotoquill mcp" >> "$GITHUB_ENV"
       - name: Wrapper unit tests and guarded parity
+        if: needs.setup.outputs.full == 'true'
         working-directory: .
         run: timeout 300 python -m pytest -x -q tests/test_engine_wrapper.py tests/parity -k 'not typescript'
         env:
           GOTOQUILL_SERVER_CMD: ${{ env.GOTOQUILL_WRAPPER_CMD }}
           GOTOQUILL_REQUIRE_BROWSER: "1"
       - name: AppBridge against installed wrapper
+        if: needs.setup.outputs.full == 'true'
         working-directory: tests/e2e/mcp_apps_host
         run: timeout 300 npm test
         env:
@@ -168,7 +231,7 @@ jobs:
           GOTOQUILL_SCREENSHOT_DIR: ${{ runner.temp }}/gotoquill-wrapper-apps
       - name: AppBridge full 12-page flow against installed wrapper (not on pull requests)
         working-directory: tests/e2e/mcp_apps_host
-        if: github.event_name != 'pull_request'
+        if: needs.setup.outputs.full == 'true'
         run: timeout 600 npm run test:full
         env:
           GOTOQUILL_TEST_PYTHON: python
@@ -177,7 +240,7 @@ jobs:
 
   contracts:
     needs: setup
-    if: needs.setup.outputs.contracts == 'true' && needs.setup.outputs.python != 'true' && needs.setup.outputs.full != 'true'
+    if: needs.setup.outputs.contracts == 'true' && needs.setup.outputs.full != 'true'
     runs-on: ubuntu-latest
     env:
       GOTOQUILL_REAL_RELAY: "0"
@@ -200,7 +263,7 @@ jobs:
           PYTEST
 
   ci-required:
-    needs: [setup, ci-light, test, ts-tests, contracts]
+    needs: [setup, ci-light, test, python-wrapper-smoke, ts-tests, contracts]
     if: always()
     runs-on: ubuntu-latest
     steps:

@@ -14,16 +14,19 @@ or have someone sign a contract or form.
 
 ## Setup (once)
 
-After the first npm release, install Gotoquill with Node 20+, then add the MCP server. It runs locally over stdio and needs no account:
+Run the Local MCP server over stdio with Node.js 20 or later:
 
 ```bash
-npm install -g gotoquill
-gotoquill mcp
+npx -y gotoquill mcp
 ```
 
-For a one-command MCP launcher after that release, use `npx -y gotoquill mcp`.
-The PyPI 0.4.0 alternative is `uvx gotoquill mcp`: TS is the default with Node 20+,
-otherwise Python with one stderr notice. `GOTOQUILL_ENGINE=python|ts` overrides selection. Source: https://github.com/gotoquill/gotoquill.
+Or with Python 3.10+ and uv:
+
+```bash
+uvx gotoquill mcp
+```
+
+For a persistent executable, run `npm install -g gotoquill`, then `gotoquill mcp`.
 
 Optional, so you are woken when a signature arrives:
 `gotoquill connect` (OpenClaw is auto-detected).

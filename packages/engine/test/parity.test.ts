@@ -2,10 +2,11 @@ import { paritySuite, golden, readFixture, readGolden, signature, assertRaster }
 import { detectLocalPlacementsWithMeta, detectPlacementsWithMeta } from '../src/placement.js';
 import { stampLocalPdf, stampPdf, inspectLocalPdf } from '../src/pdf.js';
 import { renderPagePng } from '../../ts/src/render.js';
-import { it } from 'node:test';
+import { sizedTest } from '../../../scripts/test-sizes/sized-test.mjs';
+const it = sizedTest(import.meta.url);
 import assert from 'node:assert/strict';
 
-paritySuite({ inspect:inspectLocalPdf, detect:detectLocalPlacementsWithMeta, stamp:stampLocalPdf });
+paritySuite(it, { inspect:inspectLocalPdf, detect:detectLocalPlacementsWithMeta, stamp:stampLocalPdf });
 
 it('raster checks reject missing ink and changed placement order', async () => {
   const c = golden.cases.find((c: any) => c.name === 'english-contract');

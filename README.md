@@ -14,11 +14,12 @@ Gotoquill lets AI assistants ask a person to sign a PDF, with explicit human con
 
 ## Quickstart
 
-Run Local with `npx -y gotoquill mcp` after the first npm release. Until then, use
-the checkout build below. Gotoquill runs on your machine for one user, without
-an account. Ask your assistant to request your signature on a PDF, then review
-and consent in the signing UI. Local MCP defaults to an in-chat card when the
-host advertises MCP Apps, and to an encrypted link otherwise. The following
+With Node.js 20 or later, run `npx -y gotoquill mcp`. You can also run
+`uvx gotoquill mcp` with Python 3.10+ and uv. Gotoquill runs on your
+machine for one user, without an account. Ask your assistant to request your
+signature on a PDF, then review and consent in the signing UI. Local MCP defaults
+to an in-chat card when the host advertises MCP Apps, and to an encrypted link
+otherwise. The following
 workflow describes explicit `delivery="link"` signing.
 
 The agent calls one tool with a PDF path and gets back a **link** (and a QR code).
@@ -46,16 +47,25 @@ saved next to the original file, on the agent's computer.
 
 ## Install
 
-After the first npm release, use Node.js 20+:
+Run Gotoquill Local with Node.js 20 or later:
 
 ```bash
 npx -y gotoquill mcp
 ```
 
-The npm 0.4.0 commands and client configurations below are prepared for release;
-they are not available until that release is published. The intended source is
-[gotoquill/gotoquill](https://github.com/gotoquill/gotoquill). For an authorized
-checkout, build and launch locally:
+Or with Python 3.10+ and uv:
+
+```bash
+uvx gotoquill mcp
+```
+
+For a persistent executable, run `npm install -g gotoquill`, then `gotoquill mcp`.
+Self-hosted Rakazo requires a preinstalled executable. Configure its absolute
+path. Rakazo disallows package launchers such as npx and uvx.
+
+### Build from source
+
+Developers can build and run Local from a source checkout:
 
 ```bash
 npm ci --prefix packages/engine
@@ -65,21 +75,9 @@ npm run bundle --prefix packages/ts
 node packages/ts/dist/gotoquill.mjs mcp
 ```
 
-For a persistent npm executable after release: `npm install -g gotoquill`.
-For self-hosted Rakazo, install the executable ahead of time and configure its
-absolute path; do not use an on-demand package runner there.
-
-`uvx gotoquill mcp` is the Python 3.10+ alternative after PyPI 0.4.0 is released.
-It ships the same TypeScript bundle and **defaults to TypeScript when Node 20+
-is available**. Otherwise it uses Python with one clear stderr notice.
-`GOTOQUILL_ENGINE=python` explicitly selects Python; `GOTOQUILL_ENGINE=ts`
-requires Node 20+ and fails clearly if it is unavailable.
-Nothing downloads a Node runtime. See [implementation status](docs/ts/README.md).
-
 ## Add it to your agent
 
-These npm configurations require the first npm release. Enable
-`chat.mcp.apps.enabled` in VS Code for the signing card. For a checkout, use
+Enable `chat.mcp.apps.enabled` in VS Code for the signing card. For a checkout, use
 command `node` and args `["/absolute/path/to/dist/gotoquill.mjs", "mcp"]`.
 
 **Claude Desktop**: in Settings → Developer → Edit Config (`claude_desktop_config.json`):
@@ -505,6 +503,7 @@ gotoquill is free and open source. If it saves you time, please consider support
 
 - Star the repo and tell people about it
 - Report bugs and send pull requests (see [CONTRIBUTING.md](CONTRIBUTING.md))
+- If Gotoquill helps you, you can support it on [Ko-fi](https://ko-fi.com/shay2301).
 
 ## Sponsors
 

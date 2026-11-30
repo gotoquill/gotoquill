@@ -23,7 +23,7 @@ import { signingPage } from "./assets.js";
 import { shutdown } from "./local.js";
 export async function main() {
   const server = new Server(
-    { name: "gotoquill", version: "0.4.0" },
+    { name: "gotoquill", version: "0.4.1" },
     {
       instructions: contract.instructions,
       capabilities: {

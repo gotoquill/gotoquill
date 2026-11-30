@@ -886,6 +886,27 @@ function dateBeside(sig: Placement): Placement {
   };
 }
 
+/** Signature + Name + Date stacks with ~72pt row gaps need ~160pt (official sample NDA). */
+const DATE_LABEL_BELOW_SIGNATURE = 220;
+
+/** Keep a fallback date inside the chosen party column instead of the neighbor's signature. */
+function dateForSignature(sig: Placement, column?: { x0: number; x1: number } | null): Placement {
+  const beside = dateBeside(sig);
+  if (!column) return beside;
+  const width = beside.width ?? 120;
+  const bx = beside.x ?? 0;
+  if (bx >= column.x0 - 8 && bx + width <= column.x1 + 8) return beside;
+  const x = Math.max(column.x0, sig.x ?? column.x0);
+  return {
+    kind: "date",
+    page: sig.page,
+    x,
+    y: (sig.y ?? 72) + (sig.height ?? 48) + 8,
+    width: Math.min(120, Math.max(90, column.x1 - x)),
+    height: 22,
+  };
+}
+
 /**
  * Detect placements when the caller did not supply explicit boxes.
  * Prefers AcroForm signature fields, else all primary-signer "Signature"/"Initials"/"Date"/"Name"
@@ -1087,13 +1108,14 @@ export async function detectPlacementsWithMeta(
       .filter((t) => !dateBesideSecondParty(t));
     dateLabels.sort((a, b) => a.page - b.page || a.y - b.y);
     for (const label of dateLabels) {
-      // Inline layouts put Date on the next row (~30-90pt below Signature ink).
+      // Inline layouts put Date on the next row. Signature + Name + Date stacks
+      // can sit ~160pt below the signature box (72pt row gaps on the sample NDA).
       // Compare against the signature band (top→bottom), not only the box top.
       const nearPrimary = primaryInk.some((p) => {
         if ((p.page ?? 1) !== label.page) return false;
         const top = p.y ?? 0;
         const bottom = top + (p.height ?? 48);
-        return label.y >= top - 40 && label.y <= bottom + 110;
+        return label.y >= top - 40 && label.y <= bottom + DATE_LABEL_BELOW_SIGNATURE;
       });
       if (!nearPrimary) continue;
       if (!python || nearestLine(linesFor(label), label.page, label, true)) {
@@ -1106,7 +1128,7 @@ export async function detectPlacementsWithMeta(
     const datesFromLabels = placements.filter((p) => (p.kind || "").toLowerCase() === "date");
     if (!python && !datesFromLabels.length) {
       for (const sig of primaryInk.filter((p) => (p.kind || "signature").toLowerCase() === "signature")) {
-        placements.push(dateBeside(sig));
+        placements.push(dateForSignature(sig, signerBlock));
       }
     }
   }

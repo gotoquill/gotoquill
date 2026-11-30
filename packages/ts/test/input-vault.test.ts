@@ -1,4 +1,6 @@
-import { test, after } from "node:test";
+import { after } from 'node:test';
+import { sizedTest } from '../../../scripts/test-sizes/sized-test.mjs';
+const test = sizedTest(import.meta.url);
 import assert from "node:assert/strict";
 import {
   mkdtempSync,

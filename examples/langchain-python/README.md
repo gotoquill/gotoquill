@@ -7,9 +7,7 @@ pending request only with `--request`.
 
 ## Install from a source checkout
 
-Run the MCP server with `npx -y gotoquill mcp` after the first npm release. The PyPI 0.4.0 alternative
-is `uvx gotoquill mcp`; it defaults to the same TS bundle with Node 20+,
-otherwise Python with one stderr notice. `GOTOQUILL_ENGINE=python|ts` overrides selection. For this example and its local helper,
+Run the MCP server with `npx -y gotoquill mcp` using Node.js 20 or later. For this example and its local helper,
 clone [gotoquill/gotoquill](https://github.com/gotoquill/gotoquill).
 
 From the repository root:

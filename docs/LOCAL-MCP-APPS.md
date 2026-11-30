@@ -2,12 +2,9 @@
 
 ## Installation and engine selection
 
-After the first npm release, start Local with `npx -y gotoquill mcp` (Node 20+).
-Until then use the [checkout build](../../packages/ts/README.md#install).
-The PyPI 0.4.0 alternative, `uvx gotoquill mcp`, defaults to that same bundle
-with Node 20+. Otherwise it uses Python with one stderr notice.
-Set `GOTOQUILL_ENGINE=python|ts` to override selection.
-Explicit TS selection never silently falls back or downloads a runtime.
+Run Local with `npx -y gotoquill mcp` using Node.js 20 or later.
+As a secondary PyPI option, run `uvx gotoquill mcp` with Python 3.10+ and uv.
+
 Enable `chat.mcp.apps.enabled` in VS Code and verify host capability discovery.
 
 Local selects delivery from the capabilities advertised by the connected host,

@@ -6,12 +6,10 @@ The exporter supports `--dest` and `--dry-run`. It incrementally adds or updates
 
 An empty directory is a valid first destination. An existing reviewed tree is updated in place. Review the dry-run list and diff before accepting each sync. Integrate public contributions into the authoritative source before exporting again. Keep any destination commits and remote setup as separate, explicitly authorized actions. Initial public history must be fresh and must not import private commits, tags, or branches.
 
-After the first npm release, use `npx -y gotoquill mcp`. Until then follow the
-checkout build in [README.md](README.md#install). Build the bundle and run
-`python scripts/build-wrapper-assets.py` before installing the Python package.
-`uvx gotoquill mcp` remains the Python package alternative after PyPI 0.4.0; TS
-is the default with Node 20+, otherwise Python with one stderr notice.
-`GOTOQUILL_ENGINE=python|ts` overrides selection; explicit TS requires Node 20+.
+Run Local with `npx -y gotoquill mcp` using Node.js 20 or later. For development,
+follow the [checkout build](README.md#build-from-source). Build the bundle and run
+`python scripts/build-wrapper-assets.py` before installing the Python package from source.
+As a secondary PyPI option, run `uvx gotoquill mcp` with Python 3.10+ and uv.
 CI builds packages without uploading them on PRs. Release tag workflows have
 publication side effects and require separate authorization. Build public wheels
 and source archives only from this reviewed tree and inspect their contents.

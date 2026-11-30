@@ -27,6 +27,7 @@
               }
             ],
             "default": null,
+            "description": "Pass the signer's full name when known (including the user's name from the conversation or their account); otherwise leave empty rather than guessing. Editable on the card.",
             "title": "Signer Name"
           },
           "delivery": {
@@ -601,6 +602,7 @@
               }
             ],
             "default": null,
+            "description": "Pass the signer's full name when known (including the user's name from the conversation or their account); otherwise leave empty rather than guessing. Editable on the card.",
             "title": "Signer Name"
           },
           "delivery": {

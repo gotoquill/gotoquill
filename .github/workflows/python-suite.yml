@@ -1,0 +1,114 @@
+name: Python suite
+
+on:
+  schedule:
+    - cron: "47 7 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: python-suite-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.13"]
+    env:
+      GOTOQUILL_REAL_RELAY: "0"
+      GOTOQUILL_ENGINE: "python"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install poppler (pdftoppm for render tests)
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - run: python -m pip install -e '.[dev]'
+      - run: python -m pytest -q --ignore=tests/parity
+
+  local-python-parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GOTOQUILL_REAL_RELAY: "0"
+    defaults:
+      run:
+        working-directory: packages/ts
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: packages/ts/package-lock.json
+      - run: npm ci --prefix ../engine
+      - run: npm run build --prefix ../engine
+      - run: npm ci
+      - run: npm run bundle
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install Local parity dependencies
+        working-directory: .
+        run: |
+          python scripts/build-wrapper-assets.py
+          python -m pip install -e '.[dev]'
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils fonts-dejavu-core
+      - run: npm ci
+        working-directory: tests/e2e/mcp_apps_host
+      - name: Install reference browser
+        working-directory: tests/e2e/mcp_apps_host
+        run: |
+          npx playwright install --with-deps chromium
+          node --input-type=module -e "import {chromium} from 'playwright'; console.log('GOTOQUILL_TEST_CHROME=' + chromium.executablePath())" >> "$GITHUB_ENV"
+      - name: Python-server stdio parity
+        working-directory: .
+        run: timeout 300 python -m pytest -x -q tests/parity -k 'not typescript'
+        env:
+          GOTOQUILL_REQUIRE_BROWSER: "1"
+      - name: AppBridge against Python
+        working-directory: tests/e2e/mcp_apps_host
+        run: timeout 300 npm test
+        env:
+          GOTOQUILL_TEST_PYTHON: python
+          GOTOQUILL_SCREENSHOT_DIR: ${{ runner.temp }}/gotoquill-python-apps
+      - name: Build and install wrapper in a fresh environment
+        working-directory: .
+        run: |
+          python -m pip install build twine
+          python -m build --outdir "$RUNNER_TEMP/gotoquill-wrapper-dist"
+          python -m twine check --strict "$RUNNER_TEMP/gotoquill-wrapper-dist"/*
+          python -m venv "$RUNNER_TEMP/gotoquill-wrapper-venv"
+          "$RUNNER_TEMP/gotoquill-wrapper-venv/bin/pip" install "$RUNNER_TEMP/gotoquill-wrapper-dist"/*.whl
+          echo "GOTOQUILL_WRAPPER_CMD=$RUNNER_TEMP/gotoquill-wrapper-venv/bin/gotoquill mcp" >> "$GITHUB_ENV"
+      - name: Wrapper unit tests and guarded parity
+        working-directory: .
+        run: timeout 300 python -m pytest -x -q tests/test_engine_wrapper.py tests/parity -k 'not typescript'
+        env:
+          GOTOQUILL_SERVER_CMD: ${{ env.GOTOQUILL_WRAPPER_CMD }}
+          GOTOQUILL_REQUIRE_BROWSER: "1"
+      - name: AppBridge against installed wrapper
+        working-directory: tests/e2e/mcp_apps_host
+        run: timeout 300 npm test
+        env:
+          GOTOQUILL_TEST_PYTHON: python
+          GOTOQUILL_SERVER_CMD: '["${{ runner.temp }}/gotoquill-wrapper-venv/bin/gotoquill", "mcp"]'
+          GOTOQUILL_SCREENSHOT_DIR: ${{ runner.temp }}/gotoquill-wrapper-apps
+      - name: AppBridge full 12-page flow against installed wrapper (not on pull requests)
+        working-directory: tests/e2e/mcp_apps_host
+        run: timeout 600 npm run test:full
+        env:
+          GOTOQUILL_TEST_PYTHON: python
+          GOTOQUILL_SERVER_CMD: '["${{ runner.temp }}/gotoquill-wrapper-venv/bin/gotoquill", "mcp"]'
+          GOTOQUILL_SCREENSHOT_DIR: ${{ runner.temp }}/gotoquill-wrapper-full-apps
