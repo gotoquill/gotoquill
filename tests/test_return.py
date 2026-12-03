@@ -101,7 +101,7 @@ def test_view_posts_ui_message_and_model_context():
     s = FILES[2].read_text(encoding="utf-8")
     assert "'ui/message'" in s and "'ui/update-model-context'" in s and "afterSigned(" in s
     assert "role: 'user'" in s or "role:'user'" in s
-    assert "Please send me the signed file" in s and "ui/open-link" in s
+    assert "I signed the document. Please continue." in s and "ui/open-link" in s
     for p in FILES:  # every browser page shows the signed message
         assert "backToChat(" in p.read_text(encoding="utf-8").split("back-to-chat:end")[1]
 

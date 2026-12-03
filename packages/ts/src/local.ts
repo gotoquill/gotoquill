@@ -216,7 +216,7 @@ async function serve(rid: string, token: string) {
       )
         throw new SignError("forbidden origin", 403);
       const route = req.url?.split("?")[0];
-      if (route === "/healthz") return json({ ok: true, version: "0.4.1" });
+      if (route === "/healthz") return json({ ok: true, version: "0.4.2" });
       if (!route?.startsWith("/s/" + token))
         throw new SignError("link not found", 404);
       const suffix = route.slice(("/s/" + token).length);
@@ -380,7 +380,7 @@ export async function createLocal(
       browser_opened: false,
       shown_in_chat: inChat,
       next: inChat
-        ? `Tell the user to sign in the panel. Then call wait_for_signature(request_id='${rid}') in this same turn; repeat while pending and return the signed PDF when completed.`
+        ? `Tell the user to sign in the panel. Then call wait_for_signature(request_id='${rid}') in this same turn; repeat while pending and return the signed PDF when completed. A chat message may arrive after signing or declining. Polling remains available.`
         : `Tell the user to sign at ${link}. Then call wait_for_signature(request_id='${rid}') in this same turn.`,
     });
   }

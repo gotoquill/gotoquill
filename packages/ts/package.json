@@ -1,6 +1,6 @@
 {
   "name": "gotoquill",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Human-confirmed PDF signing for local MCP clients. Runs entirely on your machine.",
   "type": "module",
   "license": "Apache-2.0",

@@ -563,7 +563,7 @@ function closed(t, x){ $('loading').classList.add('hidden'); $('app').classList.
 
 function render(ok, j, pageSrc) {
   if (!ok) return closed('Link not valid', j.error || 'This signing link does not exist.');
-  info = j; if (j.show_footer) $('footer').classList.remove('hidden');
+  info = j; continueChat(j); if (j.show_footer) $('footer').classList.remove('hidden');
   const msgs = {signed:'Already signed', completed:'Already signed', declined:'Declined', expired:'Link expired', cancelled:'Request cancelled'};
   if (j.status !== 'pending') return closed(msgs[j.status] || j.status, 'This one-time link can no longer be used.');
   $('loading').classList.add('hidden'); $('app').classList.remove('hidden');
@@ -764,6 +764,7 @@ function post(body){ $('submit').disabled = true; $('decline').disabled = true; 
       if (!ok) { if (body.decision === 'sign') signatureRetry(); $('msg').className='err'; $('msg').textContent = j.error || 'Something went wrong'; $('decline').disabled=false; upd(); return; }
       closed(j.status === 'signed' ? 'Signed ✓' : 'Declined', j.status === 'signed' ? '' : 'The request was declined. You can close this page.');
       if (j.status === 'signed') $('closed').classList.add('signed');
+      continueChat(j);
       if (j.status === 'signed') afterSigned(j);
     }).catch(() => { $('msg').className='err'; $('msg').textContent='Network error, please try again.'; $('decline').disabled=false; upd(); }); }
 $('submit').onclick = async () => { if (!has() || !$('consent').checked || (SPOTS > 1 && !$('applyAll').checked)) return;
@@ -827,10 +828,38 @@ async function loadDocument(){
 // ---- after a successful Sign: tell the chat (MCP Apps ui/message) or show the signed message ----
 function withTimeout(p, ms){ return new Promise((res, rej) => { const t = setTimeout(() => rej(new Error('timeout')), ms);
   p.then(v => { clearTimeout(t); res(v); }, e => { clearTimeout(t); rej(e); }); }); }
-function uiMessage(text){ // SDK/bridge form (content array); retry the single-block form from the spec text if rejected
-  return withTimeout(rpc('ui/message', {role: 'user', content: [{type: 'text', text}]}), 10000)
-    .catch(e => { if (e && e.message === 'timeout') throw e;
-      return withTimeout(rpc('ui/message', {role: 'user', content: {type: 'text', text}}), 10000); }); }
+// chat-continuation:start
+let chatRequestId = null, chatTerminal = null, chatHostCapabilities = {};
+const chatSent = new Set();
+function continueChat(j) {
+  if (MODE !== 'mcp-app') return;
+  const rid = j.request_id || chatRequestId;
+  if (!rid || !['signed', 'completed', 'declined'].includes(j.status)) return;
+  chatTerminal = {...j, request_id: rid};
+  const dispatch = () => {
+    if (document.visibilityState === 'hidden' || document.documentElement.classList.contains('collapsed')
+      || document.documentElement.dataset.frameRole === 'follower' || chatSent.has(rid)) return;
+    const send = chatHostCapabilities.message
+      ? text => rpc('ui/message', {role: 'user', content: [{type: 'text', text}]})
+      : typeof window.openai?.sendFollowUpMessage === 'function'
+        ? prompt => window.openai.sendFollowUpMessage({prompt}) : null;
+    if (!send) return;
+    try {
+      const key = 'gotoquill:chat-notified:' + rid;
+      if (localStorage.getItem(key)) { chatSent.add(rid); return; }
+      localStorage.setItem(key, '1');
+    } catch { /* Sandboxed frames may have no storage; the in-memory guard and lock still dedupe. */ }
+    chatSent.add(rid);
+    const text = j.status === 'declined' ? 'I declined to sign the document.' : 'I signed the document. Please continue.';
+    try { Promise.resolve(send(text)).catch(() => {}); } catch {}
+  };
+  // The shared lock is this page's message ownership. Do not hold it on host IO.
+  // Sandboxed frames may lack Web Locks or reject the request; then this frame sends once, guarded by chatSent.
+  if (navigator.locks?.request) void navigator.locks.request('gotoquill:chat:' + rid, dispatch).catch(() => dispatch());
+  else dispatch();
+}
+document.addEventListener('visibilitychange', () => { if (chatTerminal) continueChat(chatTerminal); });
+// chat-continuation:end
 function signedPdfActions(j){
   if (!j.signed_pdf_base64 || document.getElementById('downloadPdf')) return;
   const bytes=Uint8Array.from(atob(j.signed_pdf_base64),c=>c.charCodeAt(0));
@@ -852,17 +881,10 @@ function signedPdfActions(j){
 function afterSigned(j){
   signedPdfActions(j);
   const doc = (info && info.document_name) || 'the document', rt = info && info.return_to;
-  const text = 'I signed ' + doc + ' \u2705 Please send me the signed file.';
   if (MODE !== 'mcp-app') return backToChat($('closed'), rt, doc);
-  const rid = j.request_id || '';
-  const ctx = 'gotoquill: the user signed "' + doc + '" in the in-chat view' + (rid ? ' (request_id ' + rid + ')' : '') +
-    '. Call get_signature_status' + (rid ? '(request_id="' + rid + '")' : '') + ' now and attach signed_pdf_path in the chat.';
-  withTimeout(rpc('ui/update-model-context', {content: [{type: 'text', text: ctx}],
-      structuredContent: {event: 'gotoquill signed', request_id: rid || null, document_name: doc, status: 'signed'}}), 3000)
-    .catch(() => {})
-    .then(() => uiMessage(text))
-    .then(() => { $('closedText').textContent = 'Thank you. Your assistant was told in the chat and will send you the signed PDF.'; },
-          () => backToChat($('closed'), rt, doc, {openLink: u => rpc('ui/open-link', {url: u})})); }
+  void withTimeout(rpc('ui/update-model-context', {content: [{type:'text', text:'The document was signed. Check get_signature_status and share the signed PDF.'}]}), 3000).catch(() => {});
+  continueChat(j);
+}
 let send, delSaved;
 if (MODE === 'mcp-app') {
   delSaved = name => callTool('ui_delete_saved_signature', {sign_token: signToken, vault_nonce: nonce, name}).then(j => [!(j && j.error), j || {}]);
@@ -873,6 +895,8 @@ if (MODE === 'mcp-app') {
     if (m.method === 'ui/resource-teardown' && m.id != null) { releasePages(); return window.parent.postMessage({jsonrpc:'2.0', id: m.id, result: {}}, '*'); }
     if (m.method === 'ui/notifications/host-context-changed') readHostContext(m.params);
     if (m.method === 'ui/notifications/tool-result') { const r = unwrap(m.params);
+      if (r?.request_id) chatRequestId = r.request_id;
+      if (r) continueChat(r);
       if (r && !r.error && !r.sign_token && r.sign_url) return closed('Sign with the secure link', 'Open this one-time link on your phone or here: ' + r.sign_url);
       if (!r || r.error || !r.sign_token) return closed('Could not start signing', (r && r.error) || 'No signing request.');
       signToken = r.sign_token;
@@ -883,7 +907,7 @@ if (MODE === 'mcp-app') {
   });
   withTimeout(rpc('ui/initialize', {protocolVersion: '2026-01-26', appInfo: {name: 'gotoquill', version: '0.3.0'},
                         appCapabilities: {availableDisplayModes: ['inline']}}), 10000)
-    .then(result => { readHostContext(result.hostContext); initialized = true; notify('ui/notifications/initialized'); notifySize(); })
+    .then(result => { chatHostCapabilities = result.hostCapabilities || {}; if (chatTerminal) continueChat(chatTerminal); readHostContext(result.hostContext); initialized = true; notify('ui/notifications/initialized'); notifySize(); })
     .catch(e => closed('Could not connect to the signing panel', e.message + '. Ask your assistant for an encrypted signing link.'));
   if (window.ResizeObserver) new ResizeObserver(() => { if (initialized) notifySize(); }).observe(document.body);
 } else {

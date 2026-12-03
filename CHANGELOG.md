@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.2] - 2026-12-03
+
+- Local stdio signing can ask the host to open the signing page (URL elicitation) and waits up to 90 seconds for the result. Hosts that do not support it keep working with status polling.
+- Add a LangGraph example where the signing request is created once and the graph waits for the human to sign, with resume support.
+- Add a Claude Code hook recipe that wakes a waiting session when signing finishes. It follows the documented behavior but has not been tried in a live Claude Code session.
+
 ## [0.4.1] - 2026-11-30
 
 - Auto-detect places the date on the signer's Date line in two-column documents such as the official sample NDA, instead of beside the signature in the other party's column.

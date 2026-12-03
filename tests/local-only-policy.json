@@ -17,7 +17,8 @@
     "gotoquill/static/sign.html": [
       "delSaved = name => fetch(base + '/saved/delete', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({vault_nonce: nonce, name})})",
       "send = body => fetch(base + '/submit', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)})",
-      "fetch(base + '/info').then(r => r.json().then(j => [r.ok, j])).then(([ok, j]) => render(ok, j, p => base + '/page/' + p + '.png'))"
+      "fetch(base + '/info').then(r => r.json().then(j => [r.ok, j])).then(([ok, j]) => render(ok, j, p => base + '/page/' + p + '.png'))",
+      "if (navigator.locks?.request) void navigator.locks.request('gotoquill:chat:' + rid, dispatch).catch(() => dispatch());"
     ],
     "packages/engine/src/pdf.ts": [
       "const pageIdx = pages.findIndex((page) => page.node.Annots()?.asArray().some((ref) => doc.context.lookup(ref) === widget.dict));",
