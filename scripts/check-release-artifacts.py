@@ -42,7 +42,7 @@ def check(path):
     if path.suffix == '.tgz':
         assert set(files) == NPM_FILES, 'npm allowlist mismatch'
         package = json.loads(files['package/package.json'])
-        assert package['name'] == 'gotoquill' and package['version'] == '0.4.1'
+        assert package['name'] == 'gotoquill' and package['version'] == '0.4.2'
         assert package['mcpName'] == 'io.github.gotoquill/gotoquill'
         assert not package.get('private') and not package.get('dependencies')
         assert package['bin'] == {'gotoquill': 'dist/gotoquill.mjs'}

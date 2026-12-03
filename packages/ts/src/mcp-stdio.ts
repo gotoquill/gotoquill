@@ -21,9 +21,80 @@ import {
 } from "./tools.js";
 import { signingPage } from "./assets.js";
 import { shutdown } from "./local.js";
+import { randomUUID } from 'node:crypto';
+import { setTimeout as delay } from 'node:timers/promises';
+
+export const URL_ELICITATION_TIMEOUT_MS = 90_000;
+const terminal = new Set(['completed', 'declined', 'expired', 'cancelled']);
+type Result = Record<string, any>;
+type Host = Pick<Server, 'getClientCapabilities' | 'elicitInput'>;
+export function supportsUrlElicitation(server: Host): boolean {
+  return server.getClientCapabilities()?.elicitation?.url !== undefined;
+}
+
+/** Acceptance opens a URL. Only stored signing status proves a signature. */
+export async function elicitSigningUrl(server: Host, result: Result, options: {
+  signal?: AbortSignal;
+  requestId?: string | number;
+  getStatus: (id: string, signal: AbortSignal) => Promise<Result>;
+  onStarted?: (requestId: string, elicitationId: string) => void;
+  onTerminal?: (requestId: string) => void;
+  timeoutMs?: number;
+  pollMs?: number;
+}): Promise<Result> {
+  if (!supportsUrlElicitation(server) || result.error || result.status !== 'pending'
+    || typeof result.sign_url !== 'string' || !/^https?:\/\//.test(result.sign_url)
+    || typeof result.request_id !== 'string' || options.signal?.aborted) return result;
+  const elicitationId = randomUUID();
+  const controller = new AbortController();
+  const timeoutMs = Math.min(options.timeoutMs ?? URL_ELICITATION_TIMEOUT_MS, URL_ELICITATION_TIMEOUT_MS);
+  let latest = result;
+  let stop!: (action: string) => void;
+  const stopped = new Promise<string>(resolve => { stop = resolve; });
+  const abort = () => stop('cancel');
+  options.signal?.addEventListener('abort', abort, {once:true});
+  const timer = setTimeout(() => stop('timeout'), timeoutMs);
+  options.onStarted?.(result.request_id, elicitationId);
+  try {
+    const poll = (async () => {
+      while (!controller.signal.aborted) {
+        const status = await options.getStatus(result.request_id, controller.signal);
+        if (terminal.has(status.status)) { latest = {...result, ...status}; return 'complete'; }
+        await delay(options.pollMs ?? 1000, undefined, {signal:controller.signal});
+      }
+      return 'cancel';
+    })();
+    const elicitation = Promise.resolve().then(() => server.elicitInput({
+      mode:'url', url:result.sign_url, elicitationId,
+      message:'Review the document and sign or decline in the signing page.',
+    }, {signal:controller.signal, timeout:timeoutMs, relatedRequestId:options.requestId}))
+      .then(reply => reply.action);
+    const action = await Promise.race([stopped, poll, elicitation]);
+    if (terminal.has(latest.status)) {
+      options.onTerminal?.(result.request_id);
+      const final: Result = {...latest, elicited:true, elicitation_id:elicitationId};
+      final.next = latest.status === 'completed'
+        ? 'Signing completed. Continue the conversation and share signed_pdf_path.'
+        : 'The signing request has ended. Tell the user its status and stop polling.';
+      delete final.next_call;
+      delete final.wait_tool;
+      return final;
+    }
+    return {...result, elicited:true, elicitation_id:elicitationId, elicitation_action:action,
+      next:'The signing request is still pending. Open sign_url to sign or decline. Call get_signature_status or wait_for_signature with request_id to check again. Opening the URL does not sign the document.'};
+  } catch {
+    return {...result, elicited:true, elicitation_id:elicitationId,
+      next:'The signing request is still pending. Open sign_url and use get_signature_status or wait_for_signature with request_id. The host interaction did not confirm a signature.'};
+  } finally {
+    clearTimeout(timer);
+    options.signal?.removeEventListener('abort', abort);
+    controller.abort(); // Stops transport and status work, never cancels the signing request.
+  }
+}
+
 export async function main() {
   const server = new Server(
-    { name: "gotoquill", version: "0.4.1" },
+    { name: "gotoquill", version: "0.4.2" },
     {
       instructions: contract.instructions,
       capabilities: {
@@ -34,6 +105,13 @@ export async function main() {
       },
     },
   );
+  const elicitations = new Map<string, string>();
+  const completeElicitation = (rid: string) => {
+    const id = elicitations.get(rid);
+    if (!id) return;
+    elicitations.delete(rid);
+    void server.createElicitationCompletionNotifier(id)().catch(() => {});
+  };
   const watched = new Map<string, string>(),
     subscriptions = new Set<string>();
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
@@ -44,7 +122,10 @@ export async function main() {
     context.ui = [caps?.extensions, caps?.experimental].some(
       (c) => c && Object.hasOwn(c, "io.modelcontextprotocol/ui"),
     );
-    const r = await callTool(req.params.name, req.params.arguments || {}, {
+    const urlMode = req.params.name === 'request_signature' && supportsUrlElicitation(server)
+      && req.params.arguments?.delivery !== 'file';
+    const args = urlMode ? {...req.params.arguments, wait_seconds:0, open_browser:false} : req.params.arguments || {};
+    let r = await callTool(req.params.name, args, {
       signal: extra.signal,
       progress: async (elapsed, total) => {
         const token = req.params._meta?.progressToken;
@@ -56,6 +137,12 @@ export async function main() {
         await server.sendLoggingMessage({ level: "info", logger: "gotoquill",
           data: `gotoquill: request still pending after ${Math.floor(elapsed)}s` });
       },
+    });
+    if (urlMode) r = await elicitSigningUrl(server, r, {
+      signal:extra.signal, requestId:extra.requestId,
+      getStatus:(rid, signal) => getSignatureStatus(rid, 0, {signal}),
+      onStarted:(rid, id) => { elicitations.set(rid, id); },
+      onTerminal:completeElicitation,
     });
     const result: any = {
       content: [{ type: "text", text: JSON.stringify(r) }],
@@ -150,6 +237,7 @@ export async function main() {
       void getSignatureStatus(rid, 0, { signal: watcherAbort.signal }).then(async (r) => {
         if (!r.status || watcherAbort.signal.aborted) return;
         watched.set(rid, String(r.status));
+        if (r.status !== "pending") completeElicitation(rid);
         if (r.status !== "pending" && r.status !== old) {
           await server.sendResourceUpdated({ uri: "gotoquill://requests/" + rid });
           await server.sendLoggingMessage({
